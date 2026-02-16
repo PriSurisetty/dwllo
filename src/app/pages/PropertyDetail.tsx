@@ -1,0 +1,285 @@
+import { useParams, Link } from "react-router-dom";
+import { properties } from "../data/properties";
+import { mockUserProfile, calculateBuyerRisk } from "../data/userProfile";
+import { ImageWithFallback } from "../components/figma/ImageWithFallback";
+import {
+  Bed,
+  Bath,
+  Square,
+  MapPin,
+  Calendar,
+  DollarSign,
+  TrendingUp,
+  AlertTriangle,
+  Home,
+  CheckCircle,
+  User,
+} from "lucide-react";
+import { MortgageCalculator } from "../components/MortgageCalculator";
+import { Button } from "../components/ui/button";
+
+export function PropertyDetail() {
+  const { id } = useParams();
+  const property = properties.find((p) => p.id === id);
+
+  if (!property) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+        <h1 className="text-2xl text-gray-900 mb-4">Property Not Found</h1>
+        <Link to="/">
+          <Button>Back to Properties</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  // Calculate buyer-specific risk for this property
+  const buyerRisk = calculateBuyerRisk(mockUserProfile, property.price);
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Breadcrumb */}
+      <div className="mb-6">
+        <Link to="/" className="text-blue-600 hover:underline">
+          ← Back to Properties
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Left Column - Property Details */}
+        <div className="lg:col-span-2">
+          {/* Main Image */}
+          <div className="rounded-xl overflow-hidden mb-6">
+            <ImageWithFallback
+              src={property.images[0]}
+              alt={property.title}
+              className="w-full h-96 object-cover"
+            />
+          </div>
+
+          {/* Price and Title */}
+          <div className="mb-6">
+            <div className="flex items-start justify-between mb-2">
+              <h1 className="text-3xl text-gray-900">{property.title}</h1>
+              <span className="px-4 py-2 bg-blue-50 text-blue-600 rounded-lg text-sm">
+                {property.status}
+              </span>
+            </div>
+            <p className="text-3xl text-blue-600 mb-3">
+              ${property.price.toLocaleString()}
+            </p>
+            <div className="flex items-center gap-2 text-gray-600">
+              <MapPin className="w-5 h-5" />
+              <span>
+                {property.address}, {property.city}, {property.state}{" "}
+                {property.zipCode}
+              </span>
+            </div>
+          </div>
+
+          {/* Quick Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
+              <div className="flex items-center gap-2 mb-1">
+                <Bed className="w-5 h-5 text-gray-400" />
+                <span className="text-gray-600 text-sm">Bedrooms</span>
+              </div>
+              <p className="text-2xl text-gray-900">{property.bedrooms}</p>
+            </div>
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
+              <div className="flex items-center gap-2 mb-1">
+                <Bath className="w-5 h-5 text-gray-400" />
+                <span className="text-gray-600 text-sm">Bathrooms</span>
+              </div>
+              <p className="text-2xl text-gray-900">{property.bathrooms}</p>
+            </div>
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
+              <div className="flex items-center gap-2 mb-1">
+                <Square className="w-5 h-5 text-gray-400" />
+                <span className="text-gray-600 text-sm">Square Feet</span>
+              </div>
+              <p className="text-2xl text-gray-900">
+                {property.sqft.toLocaleString()}
+              </p>
+            </div>
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
+              <div className="flex items-center gap-2 mb-1">
+                <Home className="w-5 h-5 text-gray-400" />
+                <span className="text-gray-600 text-sm">Year Built</span>
+              </div>
+              <p className="text-2xl text-gray-900">{property.yearBuilt}</p>
+            </div>
+          </div>
+
+          {/* Description */}
+          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 mb-8">
+            <h2 className="text-xl mb-4 text-gray-900">About This Property</h2>
+            <p className="text-gray-600 leading-relaxed">{property.description}</p>
+          </div>
+
+          {/* Features */}
+          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 mb-8">
+            <h2 className="text-xl mb-4 text-gray-900">Features & Amenities</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {property.features.map((feature, index) => (
+                <div key={index} className="flex items-center gap-2">
+                  <CheckCircle className="w-5 h-5 text-green-600" />
+                  <span className="text-gray-700">{feature}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Property Details */}
+          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+            <h2 className="text-xl mb-4 text-gray-900">Property Details</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex justify-between py-3 border-b border-gray-100">
+                <span className="text-gray-600">Property Type</span>
+                <span className="text-gray-900">{property.propertyType}</span>
+              </div>
+              <div className="flex justify-between py-3 border-b border-gray-100">
+                <span className="text-gray-600">Lot Size</span>
+                <span className="text-gray-900">
+                  {property.lotSize > 0
+                    ? `${property.lotSize} acres`
+                    : "N/A"}
+                </span>
+              </div>
+              <div className="flex justify-between py-3 border-b border-gray-100">
+                <span className="text-gray-600">Year Built</span>
+                <span className="text-gray-900">{property.yearBuilt}</span>
+              </div>
+              <div className="flex justify-between py-3 border-b border-gray-100">
+                <span className="text-gray-600">Days on Market</span>
+                <span className="text-gray-900">{property.daysOnMarket}</span>
+              </div>
+              <div className="flex justify-between py-3 border-b border-gray-100">
+                <span className="text-gray-600">HOA Fees</span>
+                <span className="text-gray-900">
+                  {property.hoaFees
+                    ? `$${property.hoaFees}/month`
+                    : "None"}
+                </span>
+              </div>
+              <div className="flex justify-between py-3 border-b border-gray-100">
+                <span className="text-gray-600">Property Tax</span>
+                <span className="text-gray-900">
+                  ${property.propertyTax.toLocaleString()}/year
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column - Risk & Calculator */}
+        <div className="lg:col-span-1">
+          {/* Risk Overview */}
+          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 mb-6">
+            <h2 className="text-xl mb-4 text-gray-900 flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5" />
+              Risk Overview
+            </h2>
+
+            <div className="space-y-4">
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-gray-600 text-sm">Crime Rate</span>
+                  <span
+                    className={`text-sm px-2 py-1 rounded ${
+                      property.crimeRate === "Low"
+                        ? "bg-green-100 text-green-700"
+                        : property.crimeRate === "Medium"
+                        ? "bg-yellow-100 text-yellow-700"
+                        : "bg-red-100 text-red-700"
+                    }`}
+                  >
+                    {property.crimeRate}
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-gray-600 text-sm">Flood Risk</span>
+                  <span
+                    className={`text-sm px-2 py-1 rounded ${
+                      property.floodRisk === "Low"
+                        ? "bg-green-100 text-green-700"
+                        : property.floodRisk === "Moderate"
+                        ? "bg-yellow-100 text-yellow-700"
+                        : "bg-red-100 text-red-700"
+                    }`}
+                  >
+                    {property.floodRisk}
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-gray-600 text-sm">Market Trend</span>
+                  <span
+                    className={`text-sm px-2 py-1 rounded ${
+                      property.marketTrend === "Rising"
+                        ? "bg-green-100 text-green-700"
+                        : property.marketTrend === "Stable"
+                        ? "bg-blue-100 text-blue-700"
+                        : "bg-red-100 text-red-700"
+                    }`}
+                  >
+                    {property.marketTrend}
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-gray-600 text-sm">School Rating</span>
+                  <span className="text-gray-900">
+                    {property.schoolRating}/10
+                  </span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    className="bg-blue-600 h-2 rounded-full"
+                    style={{ width: `${property.schoolRating * 10}%` }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-gray-600 text-sm">Buyer Risk</span>
+                  <span
+                    className={`text-sm px-2 py-1 rounded ${
+                      buyerRisk.overallScore >= 80
+                        ? "bg-green-100 text-green-700"
+                        : buyerRisk.overallScore >= 60
+                        ? "bg-yellow-100 text-yellow-700"
+                        : "bg-red-100 text-red-700"
+                    }`}
+                  >
+                    {buyerRisk.overallScore >= 80 ? "Low" : buyerRisk.overallScore >= 60 ? "Medium" : "High"}
+                  </span>
+                </div>
+                <p className="text-xs text-gray-500">
+                  Your financial fit: {buyerRisk.overallScore}/100
+                </p>
+              </div>
+            </div>
+
+            <Link to="/risk-analysis">
+              <Button className="w-full mt-4" variant="outline">
+                View Detailed Risk Analysis
+              </Button>
+            </Link>
+          </div>
+
+          {/* Mortgage Calculator */}
+          <MortgageCalculator property={property} />
+        </div>
+      </div>
+    </div>
+  );
+}

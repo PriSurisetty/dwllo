@@ -1,0 +1,23 @@
+import { createBrowserRouter } from "react-router-dom";
+import { Root } from "./pages/Root";
+import { LandingPage } from "./pages/LandingPage"; // New public page
+import { Home } from "./pages/AccountHome";      // Your original logic
+import { PropertyDetail } from "./pages/PropertyDetail";
+import { RiskAnalysis } from "./pages/RiskAnalysis";
+import { SavingsTracker } from "./pages/SavingsTracker";
+import { Auth } from "./pages/Auth";
+
+export const router = createBrowserRouter([
+  {
+    path: "/",
+    Component: Root,
+    children: [
+      { index: true, Component: LandingPage}, // Now the first thing people see
+      { path: "dashboard", Component: Home},  // Your "Account Home"
+      { path: "property/:id", Component: PropertyDetail},
+      { path: "risk-analysis", Component: RiskAnalysis},
+      { path: "savings", Component: SavingsTracker},
+      { path: "login", Component: Auth },
+    ],
+  },
+]);
