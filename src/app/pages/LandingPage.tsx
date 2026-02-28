@@ -1,5 +1,9 @@
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { Button } from "../components/ui/button";
+import {FooterColumn} from "../components/ui/footer-column.tsx";
+import { FeatureBlock } from "../components/ui/feature-block";
+import { SocialIcon } from "../components/ui/social-icon";
 import { 
   Calculator, 
   Search, 
@@ -18,17 +22,58 @@ import {
   Linkedin
 } from "lucide-react";
 
+// Animation Variants
+const fadeIn = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.8 } }
+};
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.15
+    }
+  }
+};
+
 export function LandingPage() {
   return (
-    <div className="bg-white">
+    // Base Layer: Deep technical background
+    <div className="bg-[#0a1128] text-slate-200 selection:bg-blue-600/30 overflow-hidden font-sans">
+      
+      {/* BACKGROUND EFFECTS: Multi-layered floating light and texture */}
+      <div className="fixed inset-0 z-0 opacity-[0.15]" style={{ backgroundImage: "url('/img/dot-grid.png')" }}></div> {/* Optional dot grid texture */}
+      
+      {/* Large pulsing cyan/blue blobs */}
+      <motion.div 
+        animate={{ scale: [1, 1.1, 1], opacity: [0.1, 0.2, 0.1] }} 
+        transition={{ duration: 20, repeat: Infinity }} 
+        className="fixed -top-1/4 -left-1/4 w-[150vw] h-[150vh] rounded-full bg-cyan-600/10 blur-[200px] -z-10" 
+      />
+      <motion.div 
+        animate={{ scale: [1.1, 1, 1.1], opacity: [0.15, 0.1, 0.15] }} 
+        transition={{ duration: 15, delay: 5, repeat: Infinity }} 
+        className="fixed -bottom-1/4 -right-1/4 w-[120vw] h-[120vh] rounded-full bg-blue-700/10 blur-[200px] -z-10" 
+      />
+
       {/* Hero Section */}
-      <section className="py-20 px-4 text-center bg-gradient-to-b from-blue-50 to-white">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-6xl font-extrabold text-gray-900 mb-6 tracking-tight">
-            Budget<span className="text-blue-600">Buddy</span>
+      <section className="relative pt-32 pb-20 px-4 text-center">
+        <motion.div 
+          initial="hidden"
+          animate="visible"
+          variants={fadeIn}
+          className="max-w-4xl mx-auto"
+        >
+          <span className="inline-block px-4 py-1.5 mb-6 text-sm font-medium tracking-wider text-cyan-400 uppercase bg-cyan-950 rounded-full border border-cyan-800">
+            The Future of Home Buying
+          </span>
+          <h1 className="text-5xl md:text-7xl font-extrabold text-white mb-6 tracking-tight">
+            Budget<span className="text-blue-500">Buddy</span>
           </h1>
-          <p className="text-2xl text-gray-600 mb-10 max-w-2xl mx-auto">
-            Your Ultimate Property Investment Companion. 
+          <p className="text-xl md:text-2xl text-slate-400 mb-10 max-w-2xl mx-auto leading-relaxed">
+            Your Ultimate Property Investment Companion. Smarter tools for your biggest life milestone.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link to="/quiz">
@@ -40,280 +85,232 @@ export function LandingPage() {
               </Button>
             </Link>
             <Link to="/login">
-                <Button variant="outline" size="lg" className="text-lg px-8 py-7 rounded-xl flex gap-2">
-                    <LogIn className="w-5 h-5" />
-                        Log In
-                </Button>
+              <Button variant="ghost" size="lg" className="h-14 px-8 rounded-2xl text-slate-200 hover:bg-slate-800 flex gap-2 border border-slate-700">
+                <LogIn className="w-5 h-5" />
+                Log In
+              </Button>
             </Link>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* How It Works Steps */}
-      <section className="max-w-7xl mx-auto py-24 px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl font-bold text-gray-900">Buy Smarter. Stress Less.</h2>
-        </div>
+      <section className="relative z-10 max-w-7xl mx-auto py-32 px-4">
+        <motion.div 
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-100px" }}
+          variants={fadeIn}
+          className="text-center mb-20"
+        >
+          <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight">Buy Smarter. Stress Less.</h2>
+          <p className="mt-4 text-slate-400">Three simple steps to financial clarity.</p>
+        </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
-          <div className="flex flex-col items-center">
-            <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mb-6">
-              <Calculator className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-semibold mb-3">1. Take a Quick Financial Quiz.</h3>
-            <p className="text-gray-600">Complete a short quiz about your income, debts, and savings goals.</p>
-          </div>
-
-          <div className="flex flex-col items-center">
-            <div className="w-16 h-16 bg-green-100 text-green-600 rounded-2xl flex items-center justify-center mb-6">
-              <HomeIcon className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-semibold mb-3">2. Discover Matches.</h3>
-            <p className="text-gray-600">Browse a curated list of properties that specifically fit your unique financial health.</p>
-          </div>
-
-          <div className="flex flex-col items-center">
-            <div className="w-16 h-16 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center mb-6">
-              <Search className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-semibold mb-3">3. Track Your Savings</h3>
-            <p className="text-gray-600">Watch your progress in real-time as you save for your dream down payment.</p>
-          </div>
-        </div>
+        <motion.div 
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          className="grid grid-cols-1 md:grid-cols-3 gap-12"
+        >
+          {[
+            { icon: <Calculator />, color: "bg-blue-950 text-blue-400 border border-blue-800", title: "1. Take the Quiz", desc: "Complete a short quiz about your income, debts, and goals." },
+            { icon: <HomeIcon />, color: "bg-emerald-950 text-emerald-400 border border-emerald-800", title: "2. Discover Matches", desc: "Browse properties that specifically fit your unique financial health." },
+            { icon: <Search />, color: "bg-purple-950 text-purple-400 border border-purple-800", title: "3. Track Savings", desc: "Watch your progress in real-time as you save for your down payment." }
+          ].map((item, idx) => (
+            <motion.div key={idx} variants={fadeIn} className="group p-8 rounded-3xl border border-slate-800 bg-slate-900 hover:border-blue-700 hover:bg-blue-950/30 transition-all text-center">
+              <div className={`w-16 h-16 ${item.color} rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:scale-110 group-hover:shadow-[0_0_20px] transition-all`}>
+                {item.icon}
+              </div>
+              <h3 className="text-xl font-bold mb-3 text-white tracking-tight">{item.title}</h3>
+              <p className="text-slate-400 leading-relaxed">{item.desc}</p>
+            </motion.div>
+          ))}
+        </motion.div>
       </section>
 
-      {/* WHAT WE OFFER - VERTICAL STACKED SECTIONS */}
-      <section className="bg-slate-50 border-t border-gray-100">
-        <div className="max-w-7xl mx-auto py-20 px-4">
-          <div className="text-center mb-20">
-            <h2 className="text-5xl font-bold text-gray-900 mb-4">What We Offer</h2>
-            <div className="w-24 h-1 bg-blue-600 mx-auto rounded-full"></div>
-          </div>
+      {/* WHAT WE OFFER */}
+      <section className="relative z-10 py-32 border-y border-slate-800">
+        <div className="max-w-7xl mx-auto px-4">
+          <motion.div 
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="text-center mb-24"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4 tracking-tight">What We Offer</h2>
+            <div className="w-20 h-1.5 bg-blue-600 mx-auto rounded-full"></div>
+          </motion.div>
 
-          {/* 1. Perfect Home Match */}
-          <div className="flex flex-col md:flex-row items-center gap-16 mb-32">
-            <div className="flex-1 space-y-6">
-              <div className="inline-block p-3 bg-blue-600 text-white rounded-2xl shadow-lg">
-                <Search className="w-8 h-8" />
-              </div>
-              <h3 className="text-4xl font-bold text-gray-900">Find Your Perfect Home Match</h3>
-              <div className="space-y-4">
-                <div className="flex gap-4">
-                    <MapPin className="text-blue-500 w-6 h-6 shrink-0" />
-                    <div>
-                        <p className="font-bold text-lg">Set Your Budget and Preferences</p>
-                        <p className="text-gray-600">Customize your search with price range, credit score, and more. Only see properties that match your financial profile.</p>
-                    </div>
-                </div>
-                <div className="flex gap-4">
-                    <ShieldCheck className="text-amber-500 w-6 h-6 shrink-0" />
-                    <div>
-                        <p className="font-bold text-lg">Smart Match with Risk Insights</p>
-                        <p className="text-gray-600">Each listing includes a built-in risk score. Easily compare properties with real-time analysis.</p>
-                    </div>
-                </div>
-              </div>
-            </div>
-            <div className="flex-1 w-full bg-white p-8 rounded-3xl shadow-xl border border-gray-100">
-               <div className="bg-gray-50 rounded-xl p-6 space-y-4">
-                  <div className="h-4 w-3/4 bg-gray-200 rounded animate-pulse"></div>
-                  <div className="h-40 bg-blue-100 rounded-xl flex items-center justify-center">
-                    <HomeIcon className="w-12 h-12 text-blue-400" />
+          {/* Feature 1: Perfect Home Match */}
+          <FeatureBlock 
+            icon={<Search className="w-8 h-8" />}
+            iconBg="bg-blue-600"
+            title="Find Your Perfect Home Match"
+            description={[
+              { icon: <MapPin className="text-blue-400 w-5 h-5 shrink-0 mt-1" />, title: "Set Your Budget", text: "Only see properties that match your real-world financial profile." },
+              { icon: <ShieldCheck className="text-amber-400 w-5 h-5 shrink-0 mt-1" />, title: "Risk Insights", text: "Each listing includes a built-in risk score for peace of mind." }
+            ]}
+            visual={
+              <div className="bg-slate-900 p-6 rounded-3xl shadow-[0_0_30px_rgba(59,130,246,0.3)] border border-slate-700">
+                <div className="animate-pulse space-y-4">
+                  <div className="h-4 w-2/3 bg-slate-700 rounded"></div>
+                  <div className="h-48 bg-blue-950 rounded-2xl flex items-center justify-center border border-blue-800">
+                    <HomeIcon className="w-12 h-12 text-blue-700" />
                   </div>
                   <div className="flex justify-between">
-                    <div className="h-4 w-1/4 bg-green-100 rounded"></div>
-                    <div className="h-4 w-1/4 bg-blue-100 rounded"></div>
+                    <div className="h-4 w-20 bg-emerald-950 rounded"></div>
+                    <div className="h-4 w-20 bg-blue-950 rounded"></div>
                   </div>
-               </div>
-            </div>
-          </div>
-
-          {/* 2. BudsHub */}
-          <div className="flex flex-col md:flex-row-reverse items-center gap-16 mb-32">
-            <div className="flex-1 space-y-6">
-              <div className="inline-block p-3 bg-indigo-600 text-white rounded-2xl shadow-lg">
-                <Calculator className="w-8 h-8" />
-              </div>
-              <h3 className="text-4xl font-bold text-gray-900">Plan Smarter with BudsHub</h3>
-              <div className="space-y-4">
-                <p className="text-xl text-gray-800 font-bold">💡 Visualize Your Savings Goals</p>
-                <p className="text-gray-600">Use our savings calculator to estimate how much you need. Set a goal, pick a timeframe, and track your monthly targets.</p>
-                <p className="text-xl text-gray-800 font-bold pt-4">📉 Master Your Financial Health</p>
-                <p className="text-gray-600">Analyze your DTI, loans, and spending habits. Get a clearer picture of what you can afford—and what to adjust.</p>
-              </div>
-            </div>
-            <div className="flex-1 w-full bg-white p-8 rounded-3xl shadow-xl border border-gray-100">
-               <div className="space-y-6">
-                 <div className="flex justify-between items-end h-32 gap-2">
-                    <div className="bg-indigo-100 w-full h-1/2 rounded-t-lg"></div>
-                    <div className="bg-indigo-200 w-full h-3/4 rounded-t-lg"></div>
-                    <div className="bg-indigo-400 w-full h-[90%] rounded-t-lg"></div>
-                    <div className="bg-indigo-600 w-full h-full rounded-t-lg"></div>
-                 </div>
-                 <div className="p-4 bg-indigo-50 rounded-xl text-center font-bold text-indigo-700">
-                    Goal Progress: $50,000 Down Payment
-                 </div>
-               </div>
-            </div>
-          </div>
-
-          {/* 3. Property Valuation Growth */}
-          <div className="flex flex-col md:flex-row items-center gap-16 mb-32">
-            <div className="flex-1 space-y-6">
-              <div className="inline-block p-3 bg-emerald-600 text-white rounded-2xl shadow-lg">
-                <TrendingUp className="w-8 h-8" />
-              </div>
-              <h3 className="text-4xl font-bold text-gray-900">Track Property Value</h3>
-              <p className="text-xl text-gray-600 italic">View Market Trends Over Time.</p>
-              <p className="text-gray-600 leading-relaxed">
-                Enter any address to see property value changes over time. 
-                Instantly view price trends for the past 6 months to 10 years.
-              </p>
-            </div>
-            <div className="flex-1 w-full bg-emerald-900 p-8 rounded-3xl shadow-2xl text-white">
-                <div className="mb-4 flex justify-between">
-                    <span className="text-emerald-300">Market Performance</span>
-                    <span className="text-emerald-400 text-xs font-mono">LIVE DATA</span>
                 </div>
-                <div className="text-3xl font-bold mb-6">+12.4% <TrendingUp className="inline w-6 h-6 ml-2 text-emerald-400" /></div>
-                <div className="h-32 border-l border-b border-emerald-700 relative">
-                    <svg className="w-full h-full" viewBox="0 0 100 50">
-                        <path d="M0,45 Q25,40 50,20 T100,5" fill="none" stroke="#10b981" strokeWidth="3" />
-                    </svg>
-                </div>
-            </div>
-          </div>
+              </div>
+            }
+          />
 
-          {/* 4. RoundUpBuddy */}
-          <div className="flex flex-col md:flex-row-reverse items-center gap-16 mb-32">
-            <div className="flex-1 space-y-6">
-              <div className="inline-block p-3 bg-orange-500 text-white rounded-2xl shadow-lg">
-                <PiggyBank className="w-8 h-8" />
-              </div>
-              <h3 className="text-4xl font-bold text-gray-900">RoundUpBuddy</h3>
-              <p className="text-xl font-medium text-orange-600">Save spare change, grow real wealth.</p>
-              <ul className="space-y-4">
-                {[
-                  'Connect your bank securely', 
-                  'Grocery trips, gas, dining—every cent counts', 
-                  'Round up every purchase to the nearest dollar', 
-                  'Earn without even thinking about it'
-                ].map((text, i) => (
-                  <li key={i} className="flex gap-3 text-gray-700">
-                    <CheckCircle2 className="text-orange-500 w-5 h-5 shrink-0" />
-                    {text}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="flex-1 w-full flex justify-center">
-                <div className="relative w-64 h-64">
-                    <div className="absolute inset-0 bg-orange-100 rounded-full animate-ping opacity-20"></div>
-                    <div className="relative bg-white shadow-2xl rounded-full w-full h-full flex flex-col items-center justify-center border-8 border-orange-50">
-                        <p className="text-sm text-gray-400">Total Saved</p>
-                        <p className="text-4xl font-bold text-orange-600">$1,240.85</p>
-                    </div>
+          {/* Feature 2: BudsHub */}
+          <FeatureBlock 
+            reverse
+            icon={<Calculator className="w-8 h-8" />}
+            iconBg="bg-indigo-600"
+            title="Plan Smarter with BudsHub"
+            description={[
+              { title: "💡 Visualize Savings", text: "Set goals, pick a timeframe, and track your monthly targets easily." },
+              { title: "📉 Financial Health", text: "Analyze your DTI and spending habits to see what you can truly afford." }
+            ]}
+            visual={
+              <div className="bg-slate-900 p-8 rounded-3xl shadow-[0_0_30px_rgba(99,102,241,0.3)] border border-slate-700">
+                <div className="flex justify-between items-end h-40 gap-3">
+                  {[40, 60, 85, 100].map((h, i) => (
+                    <motion.div 
+                      key={i}
+                      initial={{ height: 0 }}
+                      whileInView={{ height: `${h}%` }}
+                      transition={{ duration: 1, delay: i * 0.1 }}
+                      className="bg-indigo-600 w-full rounded-t-xl shadow-[0_0_15px_rgba(99,102,241,0.5)]"
+                    />
+                  ))}
                 </div>
-            </div>
-          </div>
+                <div className="mt-6 p-4 bg-indigo-950 rounded-xl text-center font-bold text-indigo-300 border border-indigo-800">
+                  Goal: $50,000 Down Payment
+                </div>
+              </div>
+            }
+          />
 
-          {/* 5. Loan Tracker */}
-          <div className="flex flex-col md:flex-row items-center gap-16">
-            <div className="flex-1 space-y-6">
-              <div className="inline-block p-3 bg-purple-600 text-white rounded-2xl shadow-lg">
-                <Activity className="w-8 h-8" />
-              </div>
-              <h3 className="text-4xl font-bold text-gray-900">Track Your Loan</h3>
-              <p className="text-xl text-gray-600">Own your progress with real-time data.</p>
-              <div className="space-y-4 text-gray-600">
-                <p>Securely link your mortgage or loan account to sync real-time data.</p>
-                <p>View your current balance, interest rate, and monthly payments all in one place.</p>
-              </div>
-            </div>
-            <div className="flex-1 w-full bg-slate-900 text-white p-10 rounded-[3rem] shadow-2xl">
-                <div className="space-y-8">
-                    <div>
-                        <p className="text-slate-400 text-sm">Remaining Balance</p>
-                        <p className="text-4xl font-mono font-bold">$342,000.00</p>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="p-4 bg-slate-800 rounded-2xl">
-                            <p className="text-xs text-slate-400">Interest Rate</p>
-                            <p className="text-xl font-bold">4.2%</p>
-                        </div>
-                        <div className="p-4 bg-slate-800 rounded-2xl">
-                            <p className="text-xs text-slate-400">Monthly Pay</p>
-                            <p className="text-xl font-bold">$2,100</p>
-                        </div>
-                    </div>
+          {/* Feature 3: Property Valuation - White Section Modified */}
+          <FeatureBlock 
+            icon={<TrendingUp className="w-8 h-8" />}
+            iconBg="bg-emerald-600"
+            title="Track Property Value"
+            description={[
+              { title: "Real-time Trends", text: "Enter any address to see value changes over time. View price trends from 6 months to 10 years." }
+            ]}
+            visual={
+              // Converted to Glassmorphism
+              <div className="bg-white/5 backdrop-blur-xl p-8 rounded-[2.5rem] border border-white/10 shadow-[0_0_40px_rgba(16,185,129,0.3)] relative overflow-hidden">
+                <div className="flex justify-between mb-8 items-center">
+                  <div>
+                    <span className="text-emerald-400 font-semibold text-sm">Market Performance</span>
+                    <p className="text-xs text-slate-500 font-mono">technical.data_stream::ACT</p>
+                  </div>
+                  <span className="px-2 py-1 bg-emerald-950 text-emerald-300 text-[10px] font-bold rounded uppercase tracking-wider border border-emerald-800">Live</span>
                 </div>
-            </div>
-          </div>
+                <div className="text-4xl font-bold text-white mb-6 flex items-baseline gap-2">
+                  +12.4%
+                  <span className="text-sm font-medium text-emerald-400">last 12 months</span>
+                </div>
+                <div className="h-40 relative">
+                  <svg className="w-full h-full" viewBox="0 0 100 50">
+                    <motion.path 
+                      initial={{ pathLength: 0 }}
+                      whileInView={{ pathLength: 1 }}
+                      transition={{ duration: 1.5, ease: "easeInOut" }}
+                      d="M0,45 Q25,40 50,20 T100,5" 
+                      fill="none" 
+                      stroke="#10b981" 
+                      strokeWidth="3" 
+                      strokeLinecap="round"
+                    />
+                    <motion.path 
+                      initial={{ opacity: 0 }}
+                      whileInView={{ opacity: 0.15 }}
+                      transition={{ delay: 1 }}
+                      d="M0,45 Q25,40 50,20 T100,5 V50 H0 Z" 
+                      fill="#10b981"
+                    />
+                  </svg>
+                </div>
+              </div>
+            }
+          />
+
+          {/* Feature 4: RoundUpBuddy */}
+          <FeatureBlock 
+            reverse
+            icon={<PiggyBank className="w-8 h-8" />}
+            iconBg="bg-orange-500"
+            title="RoundUpBuddy"
+            description={[
+              { icon: <CheckCircle2 className="text-orange-400 w-5 h-5 shrink-0 mt-1" />, title: "Automated Micro-savings", text: "Round up every purchase to the nearest dollar and watch your wealth grow." }
+            ]}
+            visual={
+              <div className="relative flex justify-center py-10">
+                <motion.div 
+                    animate={{ scale: [1, 1.2, 1], opacity: [0.1, 0.2, 0.1] }} 
+                    transition={{ duration: 5, repeat: Infinity }}
+                    className="absolute inset-0 bg-orange-800 rounded-full blur-[50px] scale-75"
+                ></motion.div>
+                <div className="relative bg-slate-900 shadow-2xl rounded-full w-56 h-56 flex flex-col items-center justify-center border-[12px] border-orange-950 shadow-[0_0_30px_rgba(249,115,22,0.3)]">
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest font-mono">STATUS: Saved</p>
+                  <p className="text-4xl font-black text-orange-500">$1,240.85</p>
+                </div>
+              </div>
+            }
+          />
         </div>
       </section>
-      
+
       {/* Final CTA */}
-      <section className="py-24 text-center">
-        <h2 className="text-3xl font-bold mb-8">Ready to start your journey?</h2>
-        <Link to="/dashboard">
-          <Button size="lg" className="rounded-full px-12 py-6 text-lg">
-            Get Started Now
-          </Button>
-        </Link>
+      <section className="relative z-10 py-32 px-4 text-center">
+        <motion.div 
+           initial="hidden"
+           whileInView="visible"
+           viewport={{ once: true }}
+           variants={fadeIn}
+           className="max-w-3xl mx-auto"
+        >
+          <h2 className="text-4xl font-bold mb-8 text-white tracking-tight">Ready to start your journey?</h2>
+          <Link to="/dashboard">
+            <Button size="lg" className="h-16 px-12 rounded-full text-lg shadow-[0_0_40px_rgba(59,130,246,0.7)] hover:shadow-[0_0_60px_rgba(59,130,246,1)] transition-all bg-blue-600 hover:bg-blue-500 text-white font-bold">
+              Get Started Now
+            </Button>
+          </Link>
+        </motion.div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="bg-white border-t border-gray-100 pt-16 pb-8 px-4">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-          {/* Logo and Socials */}
-          <div className="space-y-6">
-            <h3 className="text-2xl font-bold text-gray-900">
-              Budget<span className="text-blue-600">Buddy</span>
-            </h3>
-            <div className="flex gap-4 text-gray-400">
-              <Facebook className="w-5 h-5 cursor-pointer hover:text-blue-600 transition-colors" />
-              <Twitter className="w-5 h-5 cursor-pointer hover:text-blue-400 transition-colors" />
-              <Instagram className="w-5 h-5 cursor-pointer hover:text-pink-600 transition-colors" />
-              <Linkedin className="w-5 h-5 cursor-pointer hover:text-blue-700 transition-colors" />
+      {/* Footer */}
+      <footer className="relative z-10 bg-[#070b19] border-t border-slate-800 pt-20 pb-10 px-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+            <div className="space-y-6">
+              <h3 className="text-2xl font-bold text-white">
+                Budget<span className="text-blue-500">Buddy</span>
+              </h3>
+              <div className="flex gap-4">
+                <SocialIcon icon={<Facebook className="w-5 h-5" />} />
+                <SocialIcon icon={<Twitter className="w-5 h-5" />} />
+                <SocialIcon icon={<Instagram className="w-5 h-5" />} />
+                <SocialIcon icon={<Linkedin className="w-5 h-5" />} />
+              </div>
             </div>
+            <FooterColumn title="Company" links={["About Us", "Contact", "Blog", "FAQs"]} />
+            <FooterColumn title="Help" links={["Help Center", "How it Works", "Security"]} />
+            <FooterColumn title="Legal" links={["Privacy Policy", "Terms of Service", "Data"]} />
           </div>
-
-          {/* Company Info */}
-          <div>
-            <h4 className="font-bold text-gray-900 mb-6 uppercase text-sm tracking-widest">Company Info</h4>
-            <ul className="space-y-4 text-gray-600 text-sm">
-              <li><a href="#" className="hover:text-blue-600">Contact Us</a></li>
-              <li><a href="#" className="hover:text-blue-600">About Us</a></li>
-              <li><a href="#" className="hover:text-blue-600">Blog</a></li>
-              <li><a href="#" className="hover:text-blue-600">FAQs</a></li>
-            </ul>
+          <div className="text-center text-slate-600 text-sm border-t border-slate-800 pt-8">
+            © 2026 BudgetBuddy. All rights reserved.
           </div>
-
-          {/* Help */}
-          <div>
-            <h4 className="font-bold text-gray-900 mb-6 uppercase text-sm tracking-widest">Help</h4>
-            <ul className="space-y-4 text-gray-600 text-sm">
-              <li><a href="#" className="hover:text-blue-600">Help Center</a></li>
-              <li><a href="#" className="hover:text-blue-600">How BudgetBuddy Works?</a></li>
-              <li><a href="#" className="hover:text-blue-600">Security Practices</a></li>
-              <li><a href="#" className="hover:text-blue-600">Editorial Guidelines</a></li>
-            </ul>
-          </div>
-
-          {/* Legal */}
-          <div>
-            <h4 className="font-bold text-gray-900 mb-6 uppercase text-sm tracking-widest">Legal</h4>
-            <ul className="space-y-4 text-gray-600 text-sm">
-              <li><a href="#" className="hover:text-blue-600">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-blue-600">TX Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-blue-600">Terms of Service</a></li>
-              <li><a href="#" className="hover:text-blue-600">Data Preferences</a></li>
-            </ul>
-          </div>
-        </div>
-        
-        <div className="max-w-7xl mx-auto border-t border-gray-50 pt-8 text-center text-gray-400 text-xs">
-          <p>© 2026 BudgetBuddy. All rights reserved.</p>
         </div>
       </footer>
     </div>
