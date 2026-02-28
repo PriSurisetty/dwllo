@@ -31,8 +31,10 @@ export function LandingPage() {
             Your Ultimate Property Investment Companion. 
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Link to="/dashboard">
-              <Button size="lg" className="text-lg px-8 py-7 rounded-xl shadow-xl hover:scale-105 transition-transform">
+            <Link to="/quiz">
+              <Button size="lg" 
+                className="text-lg px-8 py-7 rounded-xl shadow-xl hover:scale-105 transition-transform"
+              >
                 Start Your Financial Profile
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
