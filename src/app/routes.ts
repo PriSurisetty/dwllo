@@ -6,6 +6,9 @@ import { PropertyDetail } from "./pages/PropertyDetail";
 import { RiskAnalysis } from "./pages/RiskAnalysis";
 import { SavingsTracker } from "./pages/SavingsTracker";
 import { Auth } from "./pages/Auth";
+import { PropertySearchPage } from "./pages/PropertySearchPage";
+import { FinancialProfileQuiz } from "./pages/FinancialProfileQuiz";
+
 
 export const router = createBrowserRouter([
   {
@@ -18,6 +21,9 @@ export const router = createBrowserRouter([
       { path: "risk-analysis", Component: RiskAnalysis},
       { path: "savings", Component: SavingsTracker},
       { path: "login", Component: Auth },
+      { path: "property-search", Component: PropertySearchPage },
+      { path: "fpq", Component: FinancialProfileQuiz },
     ],
   },
 ]);
+
