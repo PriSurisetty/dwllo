@@ -1,5 +1,4 @@
 import { useNavigate } from "react-router-dom";
-import { FinancialProfileQuiz } from "../components/FinancialProfileQuiz";
 
 export function Quiz() {
   const navigate = useNavigate();
