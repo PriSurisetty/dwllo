@@ -39,6 +39,20 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* Landing Page Theme Colors */
+  --sky-top: #c8dff0;
+  --sky-mid: #dce9f5;
+  --cloud-white: #f4f8fc;
+  --horizon: #e8f0f8;
+  --accent-blue: #5a8fbb;
+  --text-dark: #1a2e3f;
+  --page-bg-gradient: linear-gradient(180deg, #e8f2fb 0%, #ddeaf6 100%);
+  --card-border: #edf2f7;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --button-gradient: linear-gradient(135deg, #1a6ef5, #1557cc);
+  --font-family: 'Lexend Deca', sans-serif;
 }
 
 .dark {

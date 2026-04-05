@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { properties } from "../data/properties";
 import { mockUserProfile } from "../data/userProfile";
 import { PropertyCard } from "../components/PropertyCard";
-import { FinancialProfileQuiz } from "../components/FinancialProfileQuiz";
+import { FinancialProfileQuizComponent } from "../pages/FinancialProfileQuiz";
 import { UserCircle, CheckCircle, Edit, TrendingUp, Home as HomeIcon, DollarSign } from "lucide-react";
 import { Button } from "../components/ui/button";
 
@@ -80,7 +80,7 @@ export function Home() {
             Take our financial profile quiz and we'll match you with properties that fit your budget and lifestyle
           </p>
         </div>
-        <FinancialProfileQuiz onComplete={handleQuizComplete} />
+        <FinancialProfileQuizComponent onComplete={handleQuizComplete} />
       </div>
     );
   }

@@ -9,7 +9,6 @@ import { Auth } from "./pages/Auth";
 import { PropertySearchPage } from "./pages/PropertySearchPage";
 import { FinancialProfileQuiz } from "./pages/FinancialProfileQuiz";
 
-
 export const router = createBrowserRouter([
   {
     path: "/",

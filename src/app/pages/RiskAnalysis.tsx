@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { properties } from "../data/properties";
 import { mockUserProfile, calculateBuyerRisk } from "../data/userProfile";
+import dwlloLogo from "../assets/dwllo-logo.png";
 import {
   AlertTriangle,
   TrendingUp,
@@ -11,6 +12,10 @@ import {
   Flame,
   Wind,
   Building,
+  Facebook,
+  Twitter,
+  Instagram,
+  Linkedin,
 } from "lucide-react";
 import {
   BarChart,
@@ -143,21 +148,55 @@ export function RiskAnalysis() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-4xl mb-2 text-gray-900">Risk Analysis</h1>
-        <p className="text-gray-600">
-          Comprehensive risk assessment for properties and your financial profile
-        </p>
-      </div>
+    <div style={{
+      minHeight: "100vh",
+      background: "var(--page-bg-gradient)",
+      fontFamily: "var(--font-family)",
+      padding: "2rem 1rem"
+    }}>
+      <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
+        {/* Header */}
+        <div style={{ marginBottom: "2rem" }}>
+          <h1 style={{
+            fontSize: "4rem",
+            marginBottom: "0.5rem",
+            color: "#1a2e3f",
+            fontWeight: 300,
+            fontFamily: "'Cormorant Garamond', serif"
+          }}>Risk Analysis</h1>
+          <p style={{
+            color: "#5a7a96",
+            fontSize: "0.875rem",
+            fontWeight: 300,
+            lineHeight: 1.625
+          }}>
+            Comprehensive risk assessment for properties and your financial profile
+          </p>
+        </div>
 
       {/* Property Selector */}
-      <div className="mb-8 bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-        <div className="flex items-center gap-4">
-          <Label>Select Property to Analyze:</Label>
+      <div style={{
+        marginBottom: "2rem",
+        borderRadius: "18px",
+        padding: "1.5rem"
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+          <label style={{
+            fontSize: "1.125rem",
+            fontWeight: 500,
+            lineHeight: 1.571,
+            color: "#1a2e3f"
+          }}>Select Property to Analyze:</label>
           <Select value={selectedPropertyId} onValueChange={setSelectedPropertyId}>
-            <SelectTrigger className="w-96">
+            <SelectTrigger style={{
+              width: "24rem",
+              border: "1px solid var(--card-border)",
+              borderRadius: "12px",
+              background: "white",
+              fontSize: "0.875rem",
+              fontWeight: 300,
+              color: "#5a7a96"
+            }}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -172,70 +211,168 @@ export function RiskAnalysis() {
       </div>
 
       {/* Risk Tabs */}
-      <Tabs defaultValue="property" className="mb-8">
-        <TabsList className="grid w-full grid-cols-2 mb-8">
-          <TabsTrigger value="property" className="flex items-center gap-2">
-            <HomeIcon className="w-4 h-4" />
+      <Tabs defaultValue="property" style={{ marginBottom: "2rem" }}>
+        <TabsList style={{
+          display: "grid",
+          width: "100%",
+          gridTemplateColumns: "repeat(2, 1fr)",
+          marginBottom: "2rem",
+          background: "white",
+          border: "1px solid var(--card-border)",
+          borderRadius: "12px",
+          padding: "0.25rem"
+        }}>
+          <TabsTrigger value="property" style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "0.5rem",
+            padding: "0.5rem 1rem 1rem 1rem",
+            borderRadius: "8px",
+            fontSize: "0.875rem",
+            fontWeight: 500,
+            color: "var(--text-primary)",
+            background: "transparent",
+            lineHeight: 1,
+            letterSpacing: "0.15em",
+            textTransform: "uppercase"
+          }}>
+            <HomeIcon style={{ width: "1rem", height: "1rem" }} />
             Property Risk Analysis
           </TabsTrigger>
-          <TabsTrigger value="buyer" className="flex items-center gap-2">
-            <User className="w-4 h-4" />
+          <TabsTrigger value="buyer" style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "0.5rem",
+            padding: "0.5rem 1rem 1rem 1rem",
+            borderRadius: "8px",
+            fontSize: "0.875rem",
+            fontWeight: 500,
+            color: "var(--text-primary)",
+            background: "transparent",
+            lineHeight: 1,
+            letterSpacing: "0.15em",
+            textTransform: "uppercase"
+          }}>
+            <User style={{ width: "1rem", height: "1rem" }} />
             Buyer Risk Analysis
           </TabsTrigger>
         </TabsList>
 
         {/* Property Risk Tab */}
-        <TabsContent value="property" className="space-y-8">
+        <TabsContent value="property" style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
           {/* Property Risk Score */}
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-            <div className="flex items-start justify-between mb-6">
+          <div style={{
+            borderRadius: "18px",
+            padding: "1.5rem"
+          }}>
+            <div style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
+              marginBottom: "1.5rem"
+            }}>
               <div>
-                <h2 className="text-2xl mb-2 text-gray-900">
+                <h2 style={{
+                  fontSize: "0.875rem",
+                  marginBottom: "0.5rem",
+                  color: "#1a2e3f",
+                  fontWeight: 500,
+                  letterSpacing: "0.15em",
+                  textTransform: "uppercase"
+                }}>
                   Property Risk Score
                 </h2>
-                <p className="text-gray-600">
+                <p style={{
+                  color: "#5a7a96",
+                  fontSize: "0.875rem",
+                  fontWeight: 300,
+                  lineHeight: 1.625
+                }}>
                   Overall assessment of this property's investment risk
                 </p>
               </div>
-              <div className="text-right">
-                <div className="text-5xl mb-1" style={{ 
-                  color: propertyRisk.overallScore >= 80 ? '#22c55e' : 
-                         propertyRisk.overallScore >= 60 ? '#f59e0b' : '#ef4444' 
+              <div style={{ textAlign: "right" }}>
+                <div style={{
+                  fontSize: "3rem",
+                  marginBottom: "0.25rem",
+                  color: propertyRisk.overallScore >= 80 ? '#0f1e2b' : 
+                         propertyRisk.overallScore >= 60 ? '#f59e0b' : '#ef4444',
+                  fontWeight: 700
                 }}>
                   {propertyRisk.overallScore}
                 </div>
-                <p className="text-gray-600">out of 100</p>
-                <p className="text-sm mt-1">
+                <p style={{ color: "var(--text-secondary)" }}>out of 100</p>
+                <p style={{
+                  fontSize: "0.875rem",
+                  marginTop: "0.25rem",
+                  color: "var(--text-secondary)"
+                }}>
                   {propertyRisk.overallScore >= 80 ? 'Low Risk' : 
                    propertyRisk.overallScore >= 60 ? 'Medium Risk' : 'High Risk'}
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+              gap: "1.5rem"
+            }}>
               {/* Environmental Risks */}
               <div>
-                <h3 className="text-gray-900 mb-4 flex items-center gap-2">
-                  <AlertTriangle className="w-5 h-5" />
+                <h3 style={{
+                  color: "var(--text-primary)",
+                  marginBottom: "1rem",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
+                  fontSize: "1.25rem",
+                  fontWeight: 600
+                }}>
+                  <AlertTriangle style={{ width: "1.25rem", height: "1.25rem" }} />
                   Environmental Risks
                 </h3>
-                <div className="space-y-4">
+                <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                   {environmentalRisks.map((risk) => (
                     <div key={risk.name}>
-                      <div className="flex justify-between items-center mb-2">
-                        <div className="flex items-center gap-2">
-                          <risk.icon className="w-4 h-4 text-gray-500" />
-                          <span className="text-sm text-gray-700">{risk.name}</span>
+                      <div style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        marginBottom: "0.5rem"
+                      }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                          <risk.icon style={{ width: "1rem", height: "1rem", color: "var(--text-secondary)" }} />
+                          <span style={{
+                            fontSize: "0.875rem",
+                            color: "var(--text-primary)"
+                          }}>{risk.name}</span>
                         </div>
-                        <span className={`text-sm px-2 py-1 rounded ${
-                          risk.level === "Low" ? "bg-green-100 text-green-700" :
-                          risk.level === "Moderate" || risk.level === "Medium" ? "bg-yellow-100 text-yellow-700" :
-                          "bg-red-100 text-red-700"
-                        }`}>
+                        <span style={{
+                          fontSize: "0.875rem",
+                          padding: "0.25rem 0.5rem",
+                          borderRadius: "0.25rem",
+                          background: "white",
+                          color: "#5a7a96",
+                          fontWeight: 300,
+                        }}>
                           {risk.level}
                         </span>
                       </div>
-                      <Progress value={risk.score} className="h-2" />
+                      <div style={{
+                        width: "100%",
+                        height: "0.5rem",
+                        background: "#e5e7eb",
+                        borderRadius: "0.25rem",
+                        overflow: "hidden"
+                      }}>
+                        <div style={{
+                          width: `${risk.score}%`,
+                          height: "100%",
+                          background: "var(--accent-blue)",
+                          borderRadius: "0.25rem"
+                        }} />
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -243,18 +380,54 @@ export function RiskAnalysis() {
 
               {/* Structural & Age Factors */}
               <div>
-                <h3 className="text-gray-900 mb-4 flex items-center gap-2">
-                  <Building className="w-5 h-5" />
+                <h3 style={{
+                  color: "var(--text-primary)",
+                  marginBottom: "1rem",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
+                  fontSize: "1.25rem",
+                  fontWeight: 600
+                }}>
+                  <Building style={{ width: "1.25rem", height: "1.25rem" }} />
                   Property Condition
                 </h3>
-                <div className="space-y-4">
+                <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                   <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm text-gray-700">Property Age</span>
-                      <span className="text-sm text-gray-900">{propertyRisk.age} years</span>
+                    <div style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "0.5rem"
+                    }}>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        color: "var(--text-primary)"
+                      }}>Property Age</span>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        color: "var(--text-primary)"
+                      }}>{propertyRisk.age} years</span>
                     </div>
-                    <Progress value={propertyRisk.ageScore} className="h-2" />
-                    <p className="text-xs text-gray-500 mt-1">
+                    <div style={{
+                      width: "100%",
+                      height: "0.5rem",
+                      background: "#e5e7eb",
+                      borderRadius: "0.25rem",
+                      overflow: "hidden"
+                    }}>
+                      <div style={{
+                        width: `${propertyRisk.ageScore}%`,
+                        height: "100%",
+                        background: "var(--accent-blue)",
+                        borderRadius: "0.25rem"
+                      }} />
+                    </div>
+                    <p style={{
+                      fontSize: "0.75rem",
+                      color: "var(--text-secondary)",
+                      marginTop: "0.25rem"
+                    }}>
                       {propertyRisk.age < 10 ? "New construction - minimal maintenance" :
                        propertyRisk.age < 30 ? "Modern home - moderate maintenance" :
                        "Older home - may need significant updates"}
@@ -262,17 +435,31 @@ export function RiskAnalysis() {
                   </div>
 
                   <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm text-gray-700">Market Position</span>
-                      <span className={`text-sm px-2 py-1 rounded ${
-                        selectedProperty.marketTrend === "Rising" ? "bg-green-100 text-green-700" :
-                        selectedProperty.marketTrend === "Stable" ? "bg-blue-100 text-blue-700" :
-                        "bg-red-100 text-red-700"
-                      }`}>
+                    <div style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "0.5rem"
+                    }}>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        color: "var(--text-primary)"
+                      }}>Market Position</span>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        padding: "0.25rem 0.5rem",
+                        borderRadius: "0.25rem",
+                        background: "white",
+                        color: "#5a7a96",
+                        fontWeight: 300
+                      }}>
                         {selectedProperty.marketTrend}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-500">
+                    <p style={{
+                      fontSize: "0.75rem",
+                      color: "var(--text-secondary)"
+                    }}>
                       {selectedProperty.marketTrend === "Rising" ? "Values are appreciating in this area" :
                        selectedProperty.marketTrend === "Stable" ? "Market is steady" :
                        "Values may be declining"}
@@ -280,20 +467,56 @@ export function RiskAnalysis() {
                   </div>
 
                   <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm text-gray-700">School District</span>
-                      <span className="text-sm text-gray-900">{selectedProperty.schoolRating}/10</span>
+                    <div style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "0.5rem"
+                    }}>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        color: "var(--text-primary)"
+                      }}>School District</span>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        color: "var(--text-primary)"
+                      }}>{selectedProperty.schoolRating}/10</span>
                     </div>
-                    <Progress value={selectedProperty.schoolRating * 10} className="h-2" />
+                    <div style={{
+                      width: "100%",
+                      height: "0.5rem",
+                      background: "#e5e7eb",
+                      borderRadius: "0.25rem",
+                      overflow: "hidden"
+                    }}>
+                      <div style={{
+                        width: `${selectedProperty.schoolRating * 10}%`,
+                        height: "100%",
+                        background: "var(--accent-blue)",
+                        borderRadius: "0.25rem"
+                      }} />
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
+          <hr style={{ border: "none", height: "1px", background: "#0f1e2b", margin: "2rem 0" }} />
+
           {/* Market Comparison */}
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-            <h2 className="text-xl mb-4 text-gray-900">Market Comparison</h2>
+          <div style={{
+            borderRadius: "18px",
+            padding: "1.5rem"
+          }}>
+            <h2 style={{
+              fontSize: "0.875rem",
+              marginBottom: "1rem",
+              color: "#1a2e3f",
+              fontWeight: 500,
+              letterSpacing: "0.15em",
+              textTransform: "uppercase"
+            }}>Market Comparison</h2>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={marketComparisonData}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -301,39 +524,61 @@ export function RiskAnalysis() {
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="property" fill="#3b82f6" name="This Property" />
+                <Bar dataKey="property" fill="var(--accent-blue)" name="This Property" />
                 <Bar dataKey="market" fill="#94a3b8" name="Market Average" />
               </BarChart>
             </ResponsiveContainer>
           </div>
 
+          <hr style={{ border: "none", height: "1px", background: "#0f1e2b", margin: "2rem 0" }} />
+
           {/* Investment Considerations */}
-          <div className="bg-blue-50 rounded-xl p-6 border border-blue-100">
-            <h3 className="text-xl mb-3 text-gray-900">Investment Considerations</h3>
-            <ul className="space-y-2 text-gray-700">
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 mt-1">•</span>
+          <div style={{
+            background: "var(--sky-mid)",
+            borderRadius: "18px",
+            padding: "1.5rem",
+            border: "1px solid var(--horizon)"
+          }}>
+            <h3 style={{
+              fontSize: "0.875rem",
+              marginBottom: "0.75rem",
+              color: "#1a2e3f",
+              fontWeight: 500,
+              letterSpacing: "0.15em",
+              textTransform: "uppercase"
+            }}>Investment Considerations</h3>
+            <ul style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.5rem",
+              color: "#5a7a96",
+              fontSize: "0.875rem",
+              fontWeight: 300,
+              lineHeight: 1.625
+            }}>
+              <li style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
+                <span style={{ color: "var(--accent-blue)", marginTop: "0.25rem" }}>•</span>
                 <span>
                   Property is {propertyRisk.age} years old - expect {propertyRisk.age < 10 ? "minimal" : propertyRisk.age < 30 ? "moderate" : "significant"} maintenance costs
                 </span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 mt-1">•</span>
+              <li style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
+                <span style={{ color: "var(--accent-blue)", marginTop: "0.25rem" }}>•</span>
                 <span>
                   {selectedProperty.floodRisk === "Low" ? "Low flood risk may result in lower insurance premiums" :
                    "Elevated flood risk may increase insurance costs"}
                 </span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 mt-1">•</span>
+              <li style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
+                <span style={{ color: "var(--accent-blue)", marginTop: "0.25rem" }}>•</span>
                 <span>
                   {selectedProperty.marketTrend === "Rising" ? "Rising market suggests good appreciation potential" :
                    selectedProperty.marketTrend === "Stable" ? "Stable market provides predictable investment" :
                    "Declining market carries higher risk"}
                 </span>
               </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 mt-1">•</span>
+              <li style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
+                <span style={{ color: "var(--accent-blue)", marginTop: "0.25rem" }}>•</span>
                 <span>
                   School rating of {selectedProperty.schoolRating}/10 {selectedProperty.schoolRating >= 8 ? "is excellent and attracts families" : "may affect resale value"}
                 </span>
@@ -343,27 +588,54 @@ export function RiskAnalysis() {
         </TabsContent>
 
         {/* Buyer Risk Tab */}
-        <TabsContent value="buyer" className="space-y-8">
+        <TabsContent value="buyer" style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
           {/* Buyer Risk Score */}
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-            <div className="flex items-start justify-between mb-6">
+          <div style={{
+            borderRadius: "18px",
+            padding: "1.5rem"
+          }}>
+            <div style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
+              marginBottom: "1.5rem"
+            }}>
               <div>
-                <h2 className="text-2xl mb-2 text-gray-900">
+                <h2 style={{
+                  fontSize: "0.875rem",
+                  marginBottom: "0.5rem",
+                  color: "#1a2e3f",
+                  fontWeight: 500,
+                  letterSpacing: "0.15em",
+                  textTransform: "uppercase"
+                }}>
                   Your Financial Risk Score
                 </h2>
-                <p className="text-gray-600">
+                <p style={{
+                  color: "#5a7a96",
+                  fontSize: "0.875rem",
+                  fontWeight: 300,
+                  lineHeight: 1.625
+                }}>
                   Assessment of your ability to afford this property
                 </p>
               </div>
-              <div className="text-right">
-                <div className="text-5xl mb-1" style={{ 
-                  color: buyerRisk.overallScore >= 80 ? '#22c55e' : 
-                         buyerRisk.overallScore >= 60 ? '#f59e0b' : '#ef4444' 
+              <div style={{ textAlign: "right" }}>
+                <div style={{
+                  fontSize: "3rem",
+                  marginBottom: "0.25rem",
+                  color: buyerRisk.overallScore >= 80 ? '#0f1e2b' : 
+                         buyerRisk.overallScore >= 60 ? '#f59e0b' : '#ef4444',
+                  fontWeight: 700
                 }}>
                   {buyerRisk.overallScore}
                 </div>
-                <p className="text-gray-600">out of 100</p>
-                <p className="text-sm mt-1">
+                <p style={{ color: "var(--text-secondary)" }}>out of 100</p>
+                <p style={{
+                  fontSize: "0.875rem",
+                  marginTop: "0.25rem",
+                  color: "var(--text-secondary)"
+                }}>
                   {buyerRisk.overallScore >= 80 ? 'Low Risk' : 
                    buyerRisk.overallScore >= 60 ? 'Medium Risk' : 'High Risk'}
                 </p>
@@ -371,8 +643,13 @@ export function RiskAnalysis() {
             </div>
 
             {/* Financial Health Radar */}
-            <div className="mb-6">
-              <h3 className="text-gray-900 mb-4">Financial Health Profile</h3>
+            <div style={{ marginBottom: "1.5rem" }}>
+              <h3 style={{
+                color: "var(--text-primary)",
+                marginBottom: "1rem",
+                fontSize: "1.25rem",
+                fontWeight: 600
+              }}>Financial Health Profile</h3>
               <ResponsiveContainer width="100%" height={400}>
                 <RadarChart data={buyerRadarData}>
                   <PolarGrid />
@@ -381,8 +658,8 @@ export function RiskAnalysis() {
                   <Radar
                     name="Your Score"
                     dataKey="score"
-                    stroke="#3b82f6"
-                    fill="#3b82f6"
+                    stroke="var(--accent-blue)"
+                    fill="var(--accent-blue)"
                     fillOpacity={0.6}
                   />
                   <Tooltip />
@@ -391,54 +668,105 @@ export function RiskAnalysis() {
             </div>
 
             {/* Detailed Risk Factors */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+              gap: "1.5rem"
+            }}>
               <div>
-                <h3 className="text-gray-900 mb-4">Financial Stability</h3>
-                <div className="space-y-4">
+                <h3 style={{
+                  color: "var(--text-primary)",
+                  marginBottom: "1rem",
+                  fontSize: "1.25rem",
+                  fontWeight: 600
+                }}>Financial Stability</h3>
+                <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                   <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm text-gray-700">Credit Risk</span>
-                      <span className={`text-sm px-2 py-1 rounded ${
-                        buyerRisk.creditRisk === "Low" ? "bg-green-100 text-green-700" :
-                        buyerRisk.creditRisk === "Medium" ? "bg-yellow-100 text-yellow-700" :
-                        "bg-red-100 text-red-700"
-                      }`}>
+                    <div style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "0.5rem"
+                    }}>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        color: "var(--text-primary)"
+                      }}>Credit Risk</span>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        padding: "0.25rem 0.5rem",
+                        borderRadius: "0.25rem",
+                        background: "white",
+                        color: "#5a7a96",
+                        fontWeight: 300
+                      }}>
                         {buyerRisk.creditRisk}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-500">
+                    <p style={{
+                      fontSize: "0.75rem",
+                      color: "var(--text-secondary)"
+                    }}>
                       Credit score: {mockUserProfile.creditScore}
                     </p>
                   </div>
 
                   <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm text-gray-700">Income Stability</span>
-                      <span className={`text-sm px-2 py-1 rounded ${
-                        buyerRisk.incomeStability === "Stable" ? "bg-green-100 text-green-700" :
-                        buyerRisk.incomeStability === "Moderate" ? "bg-yellow-100 text-yellow-700" :
-                        "bg-red-100 text-red-700"
-                      }`}>
+                    <div style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "0.5rem"
+                    }}>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        color: "var(--text-primary)"
+                      }}>Income Stability</span>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        padding: "0.25rem 0.5rem",
+                        borderRadius: "0.25rem",
+                        background: "white",
+                        color: "#5a7a96",
+                        fontWeight: 300
+                      }}>
                         {buyerRisk.incomeStability}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-500">
+                    <p style={{
+                      fontSize: "0.75rem",
+                      color: "var(--text-secondary)"
+                    }}>
                       {mockUserProfile.employmentYears} years employment
                     </p>
                   </div>
 
                   <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm text-gray-700">Debt Risk</span>
-                      <span className={`text-sm px-2 py-1 rounded ${
-                        buyerRisk.debtRisk === "Low" ? "bg-green-100 text-green-700" :
-                        buyerRisk.debtRisk === "Medium" ? "bg-yellow-100 text-yellow-700" :
-                        "bg-red-100 text-red-700"
-                      }`}>
+                    <div style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "0.5rem"
+                    }}>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        color: "var(--text-primary)"
+                      }}>Debt Risk</span>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        padding: "0.25rem 0.5rem",
+                        borderRadius: "0.25rem",
+                        background: "white",
+                        color: "#5a7a96",
+                        fontWeight: 300
+                      }}>
                         {buyerRisk.debtRisk}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-500">
+                    <p style={{
+                      fontSize: "0.75rem",
+                      color: "var(--text-secondary)"
+                    }}>
                       DTI: {mockUserProfile.debtToIncomeRatio?.toFixed(1)}%
                     </p>
                   </div>
@@ -446,43 +774,100 @@ export function RiskAnalysis() {
               </div>
 
               <div>
-                <h3 className="text-gray-900 mb-4">Affordability Analysis</h3>
-                <div className="space-y-4">
+                <h3 style={{
+                  color: "var(--text-primary)",
+                  marginBottom: "1rem",
+                  fontSize: "1.25rem",
+                  fontWeight: 600
+                }}>Affordability Analysis</h3>
+                <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                   <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm text-gray-700">Down Payment</span>
-                      <span className={`text-sm px-2 py-1 rounded ${
-                        buyerRisk.downPaymentAdequacy === "Sufficient" ? "bg-green-100 text-green-700" :
-                        buyerRisk.downPaymentAdequacy === "Marginal" ? "bg-yellow-100 text-yellow-700" :
-                        "bg-red-100 text-red-700"
-                      }`}>
+                    <div style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "0.5rem"
+                    }}>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        color: "var(--text-primary)"
+                      }}>Down Payment</span>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        padding: "0.25rem 0.5rem",
+                        borderRadius: "0.25rem",
+                        background: "white",
+                        color: "#5a7a96",
+                        fontWeight: 300
+                      }}>
                         {buyerRisk.downPaymentAdequacy}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-500">
+                    <p style={{
+                      fontSize: "0.75rem",
+                      color: "var(--text-secondary)"
+                    }}>
                       ${mockUserProfile.downPaymentSaved.toLocaleString()} saved (
                       {((mockUserProfile.downPaymentSaved / selectedProperty.price) * 100).toFixed(1)}%)
                     </p>
                   </div>
 
                   <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm text-gray-700">Affordability Score</span>
-                      <span className="text-sm text-gray-900">
+                    <div style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "0.5rem"
+                    }}>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        color: "var(--text-primary)"
+                      }}>Affordability Score</span>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        color: "var(--text-primary)"
+                      }}>
                         {buyerRisk.affordabilityScore}/100
                       </span>
                     </div>
-                    <Progress value={buyerRisk.affordabilityScore} className="h-2" />
+                    <div style={{
+                      width: "100%",
+                      height: "0.5rem",
+                      background: "#e5e7eb",
+                      borderRadius: "0.25rem",
+                      overflow: "hidden"
+                    }}>
+                      <div style={{
+                        width: `${buyerRisk.affordabilityScore}%`,
+                        height: "100%",
+                        background: "var(--accent-blue)",
+                        borderRadius: "0.25rem"
+                      }} />
+                    </div>
                   </div>
 
                   <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm text-gray-700">Monthly Budget Impact</span>
-                      <span className="text-sm text-gray-900">
+                    <div style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "0.5rem"
+                    }}>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        color: "var(--text-primary)"
+                      }}>Monthly Budget Impact</span>
+                      <span style={{
+                        fontSize: "0.875rem",
+                        color: "var(--text-primary)"
+                      }}>
                         ${Math.round(selectedProperty.price * 0.007).toLocaleString()}/mo
                       </span>
                     </div>
-                    <p className="text-xs text-gray-500">
+                    <p style={{
+                      fontSize: "0.75rem",
+                      color: "var(--text-secondary)"
+                    }}>
                       Estimated mortgage + taxes + insurance
                     </p>
                   </div>
@@ -492,66 +877,192 @@ export function RiskAnalysis() {
           </div>
 
           {/* Personalized Recommendations */}
-          <div className={`rounded-xl p-6 border ${
-            buyerRisk.overallScore >= 80 ? "bg-green-50 border-green-200" :
-            buyerRisk.overallScore >= 60 ? "bg-yellow-50 border-yellow-200" :
-            "bg-red-50 border-red-200"
-          }`}>
-            <h3 className="text-xl mb-3 text-gray-900 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5" />
+          <div style={{
+            borderRadius: "18px",
+            padding: "1.5rem",
+            border: buyerRisk.overallScore >= 80 ? "1px solid #dcfce7" :
+                   buyerRisk.overallScore >= 60 ? "1px solid #fef3c7" :
+                   "1px solid #fee2e2",
+            background: buyerRisk.overallScore >= 80 ? "#f0fdf4" :
+                       buyerRisk.overallScore >= 60 ? "#fffbeb" :
+                       "#fef2f2"
+          }}>
+            <h3 style={{
+              fontSize: "1.25rem",
+              marginBottom: "0.75rem",
+              color: "var(--text-primary)",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              fontWeight: 600
+            }}>
+              <AlertTriangle style={{ width: "1.25rem", height: "1.25rem" }} />
               Personalized Recommendations
             </h3>
             {buyerRisk.recommendations.length > 0 ? (
-              <ul className="space-y-2 text-gray-700">
+              <ul style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "0.5rem",
+                color: "var(--text-primary)"
+              }}>
                 {buyerRisk.recommendations.map((rec, index) => (
-                  <li key={index} className="flex items-start gap-2">
-                    <span className="text-blue-600 mt-1">•</span>
+                  <li key={index} style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "0.5rem"
+                  }}>
+                    <span style={{ color: "var(--accent-blue)", marginTop: "0.25rem" }}>•</span>
                     <span>{rec}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-gray-700">
+              <p style={{ color: "var(--text-primary)" }}>
                 No specific concerns identified. You're in a strong financial position for this purchase!
               </p>
             )}
           </div>
 
           {/* Financial Snapshot */}
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-            <h3 className="text-xl mb-4 text-gray-900">Your Financial Snapshot</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="p-4 bg-gray-50 rounded-lg">
-                <p className="text-sm text-gray-600 mb-1">Annual Income</p>
-                <p className="text-xl text-gray-900">
+          <div style={{
+            borderRadius: "18px",
+            padding: "1.5rem"
+          }}>
+            <h3 style={{
+              fontSize: "0.875rem",
+              marginBottom: "1rem",
+              color: "#1a2e3f",
+              fontWeight: 500,
+              letterSpacing: "0.15em",
+              textTransform: "uppercase"
+            }}>Your Financial Snapshot</h3>
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+              gap: "1rem"
+            }}>
+              <div style={{
+                padding: "1rem",
+                background: "#f9fafb",
+                borderRadius: "0.5rem"
+              }}>
+                <p style={{
+                  fontSize: "0.875rem",
+                  color: "var(--text-secondary)",
+                  marginBottom: "0.25rem"
+                }}>Annual Income</p>
+                <p style={{
+                  fontSize: "1.25rem",
+                  color: "var(--text-primary)",
+                  fontWeight: 600
+                }}>
                   ${mockUserProfile.annualIncome.toLocaleString()}
                 </p>
               </div>
-              <div className="p-4 bg-gray-50 rounded-lg">
-                <p className="text-sm text-gray-600 mb-1">Monthly Debts</p>
-                <p className="text-xl text-gray-900">
+              <div style={{
+                padding: "1rem",
+                background: "#f9fafb",
+                borderRadius: "0.5rem"
+              }}>
+                <p style={{
+                  fontSize: "0.875rem",
+                  color: "var(--text-secondary)",
+                  marginBottom: "0.25rem"
+                }}>Monthly Debts</p>
+                <p style={{
+                  fontSize: "1.25rem",
+                  color: "var(--text-primary)",
+                  fontWeight: 600
+                }}>
                   ${mockUserProfile.monthlyDebts.toLocaleString()}
                 </p>
               </div>
-              <div className="p-4 bg-gray-50 rounded-lg">
-                <p className="text-sm text-gray-600 mb-1">Down Payment</p>
-                <p className="text-xl text-gray-900">
+              <div style={{
+                padding: "1rem",
+                background: "#f9fafb",
+                borderRadius: "0.5rem"
+              }}>
+                <p style={{
+                  fontSize: "0.875rem",
+                  color: "var(--text-secondary)",
+                  marginBottom: "0.25rem"
+                }}>Down Payment</p>
+                <p style={{
+                  fontSize: "1.25rem",
+                  color: "var(--text-primary)",
+                  fontWeight: 600
+                }}>
                   ${mockUserProfile.downPaymentSaved.toLocaleString()}
                 </p>
               </div>
-              <div className="p-4 bg-gray-50 rounded-lg">
-                <p className="text-sm text-gray-600 mb-1">Credit Score</p>
-                <p className="text-xl text-gray-900">
+              <div style={{
+                padding: "1rem",
+                background: "#f9fafb",
+                borderRadius: "0.5rem"
+              }}>
+                <p style={{
+                  fontSize: "0.875rem",
+                  color: "var(--text-secondary)",
+                  marginBottom: "0.25rem"
+                }}>Credit Score</p>
+                <p style={{
+                  fontSize: "1.25rem",
+                  color: "var(--text-primary)",
+                  fontWeight: 600
+                }}>
                   {mockUserProfile.creditScore}
                 </p>
               </div>
             </div>
-            <p className="text-sm text-gray-500 mt-4">
+            <p style={{
+              fontSize: "0.875rem",
+              color: "var(--text-secondary)",
+              marginTop: "1rem"
+            }}>
               Note: Connect your bank account with Plaid for real-time financial data
             </p>
           </div>
         </TabsContent>
       </Tabs>
+      </div>
+
+      {/* ── FOOTER ── */}
+      <footer className="px-8 pt-16 pb-8" style={{ background: "#0f1e2b", color: "#7a9ab8" }}>
+        <div className="mx-auto mb-12 grid max-w-7xl grid-cols-1 gap-12 md:grid-cols-4">
+          <div className="space-y-5">
+            <img src={dwlloLogo} alt="dwllo" className="h-7 select-none" style={{ filter: "brightness(0) invert(0.7)" }} />
+            <p className="text-xs font-light leading-relaxed" style={{ color: "#3a5878" }}>
+              Your thoughtful companion for smarter property decisions.
+            </p>
+            <div className="flex gap-4" style={{ color: "#3a5878" }}>
+              <Facebook className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
+              <Twitter className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
+              <Instagram className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
+              <Linkedin className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
+            </div>
+          </div>
+
+          {[
+            { title: "Company", links: ["Contact Us", "About Us", "Blog", "FAQs"] },
+            { title: "Help", links: ["Help Center", "How dwllo Works", "Security Practices", "Editorial Guidelines"] },
+            { title: "Legal", links: ["Privacy Policy", "TX Privacy Policy", "Terms of Service", "Data Preferences"] },
+          ].map(({ title, links }) => (
+            <div key={title}>
+              <h4 className="mb-5 text-xs font-medium uppercase tracking-widest" style={{ color: "#5a7a96" }}>{title}</h4>
+              <ul className="space-y-3 text-xs font-light" style={{ color: "#3a5878" }}>
+                {links.map((l) => (
+                  <li key={l}><a href="#" className="transition-colors hover:text-slate-300">{l}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="mx-auto max-w-7xl border-t pt-8 text-center text-xs" style={{ borderColor: "#1a3048", color: "#2a4060" }}>
+          © 2026 dwllo. All rights reserved.
+        </div>
+      </footer>
     </div>
   );
 }
