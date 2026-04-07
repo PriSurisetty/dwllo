@@ -1,9 +1,10 @@
-
 import { Link } from "react-router-dom";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
-import backgroundImg from "../assets/background-w-house.png";
-import dwlloLogo from "../assets/dwllo-logo.png";
+import backgroundImg from "../../assets/background.png";
+import houseImg from "../../assets/house.png";
+import dwlloLogo from "../../assets/dwllo-logo.png";
+import birdsVideo from "../../assets/birds.webm";
 import {
   Calculator,
   Search,
@@ -21,12 +22,17 @@ import {
   Linkedin,
 } from "lucide-react";
 
+/* ─── Fonts ─── */
+const fontStyle = `
+  @import url('https://fonts.googleapis.com/css2?family=Numans&family=Lexend+Deca:wght@100;200;300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap');
+`;
+
 /* ── Color palette derived from cloud image ──
    Sky top:     #c8dff0  (pale blue)
    Sky mid:     #dce9f5  (lighter blue-white)
    Cloud white: #f4f8fc
    Horizon:     #e8f0f8
-   Accent blue: var(--accent-blue)  (deeper sky)
+   Accent blue: #5a8fbb  (deeper sky)
    Text dark:   #1a2e3f
 */
 
@@ -132,7 +138,7 @@ function useCountUpLoop(
   resetDuration = 0.8
 ) {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const isInView = useInView(ref, { once: true, margin: "200px" });
   const [value, setValue] = useState(0);
   const loopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -176,7 +182,7 @@ function useCountUpLoop(
 
 function useCountUp(target: number, decimals = 0, duration = 2, delay = 0.3) {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const isInView = useInView(ref, { once: true, margin: "200px" });
   const [value, setValue] = useState(0);
 
   useEffect(() => {
@@ -213,7 +219,7 @@ function RoundUpCounter() {
       <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 100 100">
         <circle cx="50" cy="50" r="46" fill="none" stroke="#b8d4ea" strokeWidth="4" />
         <motion.circle
-          cx="50" cy="50" r="46" fill="none" stroke="var(--accent-blue)"
+          cx="50" cy="50" r="46" fill="none" stroke="#5a8fbb"
           strokeWidth="4" strokeLinecap="round" strokeDasharray="289"
           animate={{ strokeDashoffset: 289 - (value / 1240.85) * 289 }}
           transition={{ duration: 0.05 }}
@@ -221,7 +227,7 @@ function RoundUpCounter() {
       </svg>
       <div className="relative flex h-full w-full flex-col items-center justify-center rounded-full bg-white shadow-[0_20px_50px_rgba(90,143,187,0.18)]">
         <p className="mb-1 text-xs text-slate-400">Total Saved</p>
-        <p className="text-3xl font-bold" style={{ color: "var(--accent-blue)" }}>
+        <p className="text-3xl font-bold" style={{ color: "#5a8fbb" }}>
           ${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </p>
         <span className="mt-2 text-lg">🏡</span>
@@ -263,7 +269,7 @@ function LoanTrackerCard() {
 /* ─── AnimatedChart ─── */
 function AnimatedChart() {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const isInView = useInView(ref, { once: true, margin: "200px" });
   const [cycle, setCycle] = useState(0);
   useEffect(() => {
     if (!isInView) return;
@@ -299,7 +305,7 @@ function AnimatedChart() {
 /* ─── AnimatedBars ─── */
 function AnimatedBars() {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const isInView = useInView(ref, { once: true, margin: "200px" });
   const [cycle, setCycle] = useState(0);
   useEffect(() => {
     if (!isInView) return;
@@ -353,6 +359,140 @@ function StatsSection() {
   );
 }
 
+/* ─── HamburgerNav ─── */
+function HamburgerNav({ dwlloLogo }: { dwlloLogo: string }) {
+  const [open, setOpen] = useState(false);
+
+  const navLinks = [
+    { label: "Properties", to: "/properties" },
+    { label: "Risk Analysis", to: "/risk" },
+    { label: "Savings Tracker", to: "/savings" },
+    { label: "Log In", to: "/login" },
+    { label: "Get Started", to: "/fpq" },
+  ];
+
+  return (
+    <>
+      {/* Slim top bar — only hamburger + logo */}
+      <nav
+        className="fixed top-0 left-0 right-0 z-50 flex items-center px-6 py-4"
+        style={{
+          background: "rgba(37, 150, 190, 0)",       // dark translucent
+          backdropFilter: "blur(20px)",
+          borderBottom: "1px solid rgba(255,255,255,0.25)",
+        }}
+      >
+        {/* Hamburger button */}
+        <button
+          onClick={() => setOpen((v) => !v)}
+          className="flex flex-col justify-center gap-[5px] p-1 mr-5 focus:outline-none"
+          aria-label="Toggle menu"
+        >
+          <motion.span
+            className="block h-[2px] w-6 rounded-full"
+            style={{ background: "#1a2e3f" }}
+            animate={open ? { rotate: 45, y: 7 } : { rotate: 0, y: 0 }}
+            transition={{ duration: 0.25 }}
+          />
+          <motion.span
+            className="block h-[2px] w-6 rounded-full"
+            style={{ background: "#1a2e3f" }}
+            animate={open ? { opacity: 0 } : { opacity: 1 }}
+            transition={{ duration: 0.2 }}
+          />
+          <motion.span
+            className="block h-[2px] w-6 rounded-full"
+            style={{ background: "#1a2e3f" }}
+            animate={open ? { rotate: -45, y: -7 } : { rotate: 0, y: 0 }}
+            transition={{ duration: 0.25 }}
+          />
+        </button>
+
+        {/* Logo */}
+        {/* <Link to="/">
+          <img
+            src={dwlloLogo}
+            alt="dwllo"
+            className="h-7 select-none"
+            style={{ filter: "drop-shadow(0 1px 8px rgba(26,46,63,0.20))" }}
+          />
+        </Link> */}
+      </nav>
+
+      {/* Slide-out drawer */}
+      <motion.div
+        className="fixed top-0 left-0 z-40 h-full w-72 shadow-2xl flex flex-col pt-24 pb-10 px-8"
+        style={{ background: "rgba(240,247,253,0.97)", backdropFilter: "blur(24px)" }}
+        initial={{ x: "-100%" }}
+        animate={{ x: open ? 0 : "-100%" }}
+        transition={{ type: "spring", stiffness: 320, damping: 34 }}
+      >
+        <p className="text-xs tracking-[0.28em] uppercase mb-8" style={{ color: "#7a9ab8" }}>Menu</p>
+        <ul className="space-y-1 flex-1">
+          {navLinks.map(({ label, to }, i) => (
+            <motion.li key={label}
+              initial={{ opacity: 0, x: -16 }}
+              animate={open ? { opacity: 1, x: 0 } : { opacity: 0, x: -16 }}
+              transition={{ delay: open ? 0.06 * i + 0.1 : 0, duration: 0.3 }}
+            >
+              <Link
+                to={to}
+                onClick={() => setOpen(false)}
+                className="block py-3 text-base font-light transition-all hover:translate-x-1"
+                style={{
+                  color: "#1a2e3f",
+                  borderBottom: "1px solid rgba(90,143,187,0.10)",
+                }}
+              >
+                {label}
+              </Link>
+            </motion.li>
+          ))}
+        </ul>
+        <p className="text-xs font-light" style={{ color: "#7a9ab8" }}>© 2026 dwllo</p>
+      </motion.div>
+
+      {/* Backdrop */}
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-30"
+          style={{ background: "rgba(26,46,63,0.25)" }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
+
+/* ─── VideoBirds: webm bird animation — multiply blend removes green BG ─── */
+function Videobirds() {
+  return (
+    <video
+      autoPlay
+      loop
+      muted
+      playsInline
+      style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "100%",
+        objectFit: "cover",
+        pointerEvents: "none",
+        zIndex: 6,
+        mixBlendMode: "multiply",
+      }}
+    >
+      <source src={birdsVideo} type="video/webm" />
+    </video>
+  );
+}
+
 /* ─────────────────────────────────────────────────────────────
    MAIN LANDING PAGE
 ───────────────────────────────────────────────────────────── */
@@ -362,64 +502,142 @@ export function LandingPage() {
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
 
   return (
-    <div className="overflow-x-hidden" style={{ fontFamily: "var(--font-family)", background: "var(--page-bg-gradient)" }}>
+    <div className="overflow-x-hidden" style={{ fontFamily: "'Lexend Deca', sans-serif", background: "#eef5fb" }}>
+      <style>{fontStyle}</style>
+
       {/* ── NAV ── */}
-      <nav
-        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-5"
-        style={{
-          background: "rgba(200,223,240,0.18)",
-          backdropFilter: "blur(20px)",
-          borderBottom: "1px solid rgba(255,255,255,0.25)",
-        }}
-      >
-        {/* Logo image in nav */}
-        <Link to="/">
-          <img
-            src={dwlloLogo}
-            alt="dwllo"
-            className="h-8 select-none"
-            style={{ filter: "drop-shadow(0 1px 8px rgba(26,46,63,0.20))" }}
-          />
-        </Link>
-
-        <div className="hidden md:flex items-center gap-8 text-sm font-light" style={{ color: "rgba(255,255,255,0.80)" }}>
-          <Link to="/properties" className="transition-colors hover:text-white">Properties</Link>
-          <Link to="/risk" className="transition-colors hover:text-white">Risk Analysis</Link>
-          <Link to="/savings" className="transition-colors hover:text-white">Savings Tracker</Link>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <Link to="/login" className="text-sm font-light transition-colors hover:text-white" style={{ color: "rgba(255,255,255,0.78)" }}>
-            Log In
-          </Link>
-          <Link to="/fpq">
-            <button
-              className="rounded-full px-5 py-2 text-sm font-medium text-white transition-all hover:brightness-110 hover:-translate-y-px"
-              style={{ background: "rgba(255,255,255,0.22)", border: "1px solid rgba(255,255,255,0.40)", backdropFilter: "blur(8px)" }}
-            >
-              Get Started
-            </button>
-          </Link>
-        </div>
-      </nav>
+      <HamburgerNav dwlloLogo={dwlloLogo} />
 
       {/* ── HERO ── */}
       <section
         ref={heroRef}
         className="relative min-h-screen flex items-center overflow-hidden"
-        style={{
-          backgroundImage: `url(${backgroundImg})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center top",
-          backgroundRepeat: "no-repeat",
-        }}
       >
+        {/* ── Layer 0: Static sky/cloud background (no house) ── */}
+        <motion.div
+          className="absolute pointer-events-none"
+          style={{
+            top: 0,
+            bottom: 0,
+            left: "-3%",
+            right: "-3%",
+            backgroundImage: `url(${backgroundImg})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center top",
+            backgroundRepeat: "no-repeat",
+            zIndex: 0,
+          }}
+          animate={{ x: [0, -18, 0] }}
+          transition={{ duration: 35, repeat: Infinity, ease: "linear" }}
+        />
+
+        {/* ── Bird animation overlay ── */}
+        <Videobirds />
+
+        {/* ── Soft light shimmer overlay ── */}
+        <motion.div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            zIndex: 1,
+            background: "radial-gradient(ellipse 80% 60% at 60% 30%, rgba(255,255,255,0.06) 0%, transparent 70%)",
+          }}
+          animate={{ opacity: [0.03, 0.08, 0.03] }}
+          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+        />
+
+        {/* ── Layer 4: House PNG (fixed, slight float) ── */}
+        <motion.img
+          src={houseImg}
+          alt=""
+          className="absolute pointer-events-none select-none"
+          style={{
+            right: "6%",
+            bottom: "4%",
+            width: "clamp(500px, 55vw, 900px)",
+            zIndex: 4,
+            mixBlendMode: "normal",
+          }}
+          animate={{ y: [0, -6, 0] }}
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+        />
+
+        {/* ── Local mist strip — blends house base into clouds ── */}
+        <div
+          className="absolute pointer-events-none"
+          style={{
+            right: "12%",
+            bottom: "23%",
+            width: "clamp(350px, 38vw, 750px)",
+            height: "320px",
+            zIndex: 5,
+            filter: "blur(35px)",
+            opacity: 1.0,
+            background: "radial-gradient(ellipse 90% 60% at 50% 100%, rgba(255,255,255,1) 0%, rgba(240,248,255,0.85) 30%, rgba(225,240,252,0.5) 55%, transparent 78%)",
+          }}
+        />
+
+        {/* ── Layer 3: Front fog — mist band that makes house look like it's emerging from clouds ── */}
+
+        {/* Fog base — wide flat band across the bottom half */}
+        <motion.div
+          className="absolute pointer-events-none"
+          style={{
+            bottom: "-5%",
+            left: "-5%",
+            width: "110%",
+            height: "55%",
+            zIndex: 3,
+            filter: "blur(32px)",
+            opacity: 0.55,
+            background: "linear-gradient(to top, rgba(235,245,255,0.95) 0%, rgba(225,240,253,0.6) 30%, rgba(215,235,252,0.2) 65%, transparent 100%)",
+          }}
+          animate={{ y: [0, -20, 0] }}
+          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+        />
+
+        {/* Fog billow left — organic puff on the left side */}
+        <motion.div
+          className="absolute pointer-events-none"
+          style={{
+            bottom: "0%",
+            left: "-8%",
+            width: "55%",
+            height: "40%",
+            zIndex: 3,
+            filter: "blur(40px)",
+            opacity: 0.45,
+            background: "radial-gradient(ellipse 80% 70% at 30% 90%, rgba(240,248,255,1) 0%, rgba(220,238,252,0.55) 45%, transparent 75%)",
+            borderRadius: "60% 40% 30% 70% / 40% 60% 40% 60%",
+          }}
+          animate={{ x: [0, 12, 0], y: [0, -5, 0] }}
+          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+        />
+
+        {/* Fog billow right — puff rising up under the house */}
+        <motion.div
+          className="absolute pointer-events-none"
+          style={{
+            bottom: "2%",
+            right: "-2%",
+            width: "50%",
+            height: "38%",
+            zIndex: 3,
+            filter: "blur(36px)",
+            opacity: 0.50,
+            background: "radial-gradient(ellipse 75% 65% at 65% 85%, rgba(240,248,255,1) 0%, rgba(218,236,252,0.5) 45%, transparent 78%)",
+            borderRadius: "40% 60% 60% 40% / 60% 40% 60% 40%",
+          }}
+          animate={{ x: [0, -10, 0], y: [0, -7, 0] }}
+          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 5 }}
+        />
+
         {/* Parallax overlay */}
         <motion.div
           className="absolute inset-0 pointer-events-none"
           style={{
             y: bgY,
             background: "radial-gradient(ellipse 120% 55% at 50% 0%, rgba(200,223,240,0.08) 0%, transparent 70%)",
+            zIndex: 1,
           }}
         />
 
@@ -428,6 +646,7 @@ export function LandingPage() {
           className="absolute inset-0 pointer-events-none"
           style={{
             background: "linear-gradient(to right, rgba(26,46,63,0.38) 0%, rgba(26,46,63,0.18) 40%, transparent 65%)",
+            zIndex: 5,
           }}
         />
 
@@ -436,11 +655,12 @@ export function LandingPage() {
           className="absolute inset-0 pointer-events-none"
           style={{
             background: "linear-gradient(to bottom, transparent 40%, rgba(26,46,63,0.10) 100%)",
+            zIndex: 5,
           }}
         />
 
-        {/* Film grain */}
-        <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-[0.06] mix-blend-overlay" style={{ zIndex: 20 }}>
+        {/* Film grain — Layer 5 */}
+        <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-[0.06] mix-blend-overlay" style={{ zIndex: 10 }}>
           <filter id="grain">
             <feTurbulence type="fractalNoise" baseFrequency="0.68" numOctaves="4" stitchTiles="stitch" />
             <feColorMatrix type="saturate" values="0" />
@@ -448,7 +668,7 @@ export function LandingPage() {
           <rect width="100%" height="100%" filter="url(#grain)" />
         </svg>
 
-        <div className="relative z-10 mx-auto max-w-7xl w-full px-8 pt-24 pb-16">
+        <div className="relative z-10 mx-auto max-w-7xl w-full px-2" style={{ paddingTop: "12vh", paddingBottom: "8vh" }}>
           {/* Left-aligned hero content */}
           <motion.div
             className="max-w-xl"
@@ -460,10 +680,14 @@ export function LandingPage() {
             <motion.img
               src={dwlloLogo}
               alt="dwllo"
-              className="mb-8 select-none pointer-events-none"
+              className="mb-0 select-none pointer-events-none"
               style={{
-                width: "clamp(300px, 36vw, 580px)",
+                width: "clamp(700px, 80vw, 900px)",
                 filter: "drop-shadow(0 4px 32px rgba(26,46,63,0.22))",
+                position: "relative",   // add this
+                left: "-150px",           // move right/left — use negative like "-20px" to go left
+                top: "-100px",
+                marginBottom: "-190px", 
               }}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -516,12 +740,13 @@ export function LandingPage() {
 
         {/* scroll indicator */}
         <motion.div
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+          className="absolute bottom-20 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+          style={{ zIndex: 20 }}
           animate={{ y: [0, 8, 0] }}
           transition={{ duration: 2, repeat: Infinity }}
         >
-          <div className="h-8 w-px" style={{ background: "rgba(255,255,255,0.35)" }} />
-          <span style={{ fontSize: "0.65rem", letterSpacing: "0.25em", color: "rgba(255,255,255,0.50)" }} className="uppercase">Scroll</span>
+          <div className="h-10 w-[2px]" style={{ background: "rgba(255,255,255,0.85)" }} />
+          <span style={{ fontSize: "0.85rem", letterSpacing: "0.25em", color: "rgba(255,255,255,0.95)", fontWeight: 600, textShadow: "0 0 12px rgba(255,255,255,0.9)" }} className="uppercase">Scroll</span>
         </motion.div>
       </section>
 
@@ -533,9 +758,9 @@ export function LandingPage() {
         <div className="mx-auto max-w-6xl">
           <motion.div className="mb-20 text-center"
             initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }} transition={{ duration: 0.8 }}>
+            viewport={{ once: true, margin: "200px" }} transition={{ duration: 0.8 }}>
             <p className="text-xs tracking-[0.3em] uppercase mb-4" style={{ color: "#7a9ab8" }}>The Process</p>
-            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(5rem, 12vw, 10rem)", fontWeight: 300, lineHeight: 1.1, color: "#1a2e3f" }}>
+            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(3rem, 8vw, 6rem)", fontWeight: 300, lineHeight: 1.1, color: "#1a2e3f" }}>
               Buy Smarter.<br /><em>Stress Less.</em>
             </h2>
           </motion.div>
@@ -548,12 +773,12 @@ export function LandingPage() {
             ].map(({ icon, num, title, desc }, i) => (
               <motion.div key={num}
                 initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }} transition={{ duration: 0.7, delay: i * 0.15 }}
+                viewport={{ once: true, margin: "200px" }} transition={{ duration: 0.7, delay: i * 0.15 }}
                 className="group relative rounded-3xl p-8 transition-all hover:-translate-y-1"
                 style={{ background: "rgba(255,255,255,0.85)", border: "1px solid rgba(90,143,187,0.12)", backdropFilter: "blur(10px)", boxShadow: "0 4px 24px rgba(90,143,187,0.08)" }}
               >
                 <div className="mb-6 flex items-start justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl text-white" style={{ background: "var(--accent-blue)" }}>
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl text-white" style={{ background: "#5a8fbb" }}>
                     {icon}
                   </div>
                   <span className="text-5xl font-light" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#c8dff0" }}>{num}</span>
@@ -571,20 +796,20 @@ export function LandingPage() {
         <div className="mx-auto max-w-6xl">
           <motion.div className="mb-20 text-center"
             initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}>
+            viewport={{ once: true, margin: "200px" }}>
             <p className="text-xs tracking-[0.3em] uppercase mb-4" style={{ color: "#7a9ab8" }}>Features</p>
             <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(2.5rem, 5vw, 4rem)", fontWeight: 300, color: "#1a2e3f" }}>
               What We Offer
             </h2>
-            <div className="mx-auto mt-4 h-px w-16" style={{ background: "var(--accent-blue)" }} />
+            <div className="mx-auto mt-4 h-px w-16" style={{ background: "#5a8fbb" }} />
           </motion.div>
 
           {/* Feature 1 */}
           <div className="mb-28 grid items-center gap-16 md:grid-cols-2">
             <motion.div className="space-y-6"
               initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }} transition={{ duration: 0.8 }}>
-              <div className="inline-flex rounded-2xl p-3 text-white" style={{ background: "var(--accent-blue)" }}>
+              viewport={{ once: true, margin: "200px" }} transition={{ duration: 0.8 }}>
+              <div className="inline-flex rounded-2xl p-3 text-white" style={{ background: "#5a8fbb" }}>
                 <Search className="h-6 w-6" />
               </div>
               <h3 className="text-3xl font-light" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#1a2e3f" }}>
@@ -592,7 +817,7 @@ export function LandingPage() {
               </h3>
               <div className="space-y-5">
                 {[
-                  { icon: <MapPin className="h-4 w-4 mt-0.5 shrink-0" style={{ color: "var(--accent-blue)" }} />, title: "Set Your Budget & Preferences", desc: "Customize with price range, credit score, and more. Only see properties that match your financial profile." },
+                  { icon: <MapPin className="h-4 w-4 mt-0.5 shrink-0" style={{ color: "#5a8fbb" }} />, title: "Set Your Budget & Preferences", desc: "Customize with price range, credit score, and more. Only see properties that match your financial profile." },
                   { icon: <ShieldCheck className="h-4 w-4 mt-0.5 shrink-0" style={{ color: "#3a6490" }} />, title: "Smart Match with Risk Insights", desc: "Each listing includes a built-in risk score. Compare properties with real-time analysis." },
                 ].map(({ icon, title, desc }) => (
                   <div key={title} className="flex gap-4">
@@ -607,50 +832,104 @@ export function LandingPage() {
             </motion.div>
 
             <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }} transition={{ duration: 0.8 }}>
-              <div className="rounded-3xl overflow-hidden border shadow-2xl"
-                style={{ background: "white", borderColor: "rgba(90,143,187,0.15)" }}>
-                <div className="px-5 py-3 flex items-center justify-between border-b" style={{ borderColor: "rgba(90,143,187,0.12)" }}>
-                  <div className="flex items-center gap-2 text-sm" style={{ color: "#3a6490" }}>
-                    <MapPin className="h-3.5 w-3.5" style={{ color: "var(--accent-blue)" }} />
-                    Austin, TX
+              viewport={{ once: true, margin: "200px" }} transition={{ duration: 0.8 }}>
+              {/* Outer wrapper with padding to make room for floating card */}
+              <div className="relative pb-6 pr-6">
+
+                {/* Main listing card — no overflow-hidden on outer so floating card isn't clipped */}
+                <div className="rounded-3xl shadow-2xl" style={{ background: "white", border: "1px solid rgba(90,143,187,0.12)" }}>
+
+                  {/* Photo — overflow-hidden only on this inner div */}
+                  <div className="rounded-t-3xl overflow-hidden relative">
+                    <img src="https://royaltexan.com/wp-content/uploads/2025/03/001-15563-Republic-Ranch-Rd.webp" alt="Property" className="w-full h-52 object-cover" />
+                    <HeartClickAnimation />
+                    <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full px-3 py-1 shadow-sm backdrop-blur-sm"
+                      style={{ background: "rgba(255,255,255,0.92)" }}>
+                      <span className="text-xs">⚠️</span>
+                      <span className="text-xs font-medium text-amber-700">Moderate Risk</span>
+                    </div>
+                    <div className="absolute top-3 left-3 rounded-full px-2.5 py-0.5 text-xs font-medium"
+                      style={{ background: "rgba(90,143,187,0.9)", color: "white" }}>
+                      Active
+                    </div>
                   </div>
-                  <div className="flex gap-2">
-                    <span className="rounded-full px-2.5 py-0.5 text-xs" style={{ background: "#e0eef8", color: "#3a6490" }}>3 Matches</span>
-                    <span className="rounded-full px-2.5 py-0.5 text-xs" style={{ background: "#f0f7fd", color: "#5a7a96" }}>Budget Fit</span>
+
+                  {/* Card body */}
+                  <div className="px-5 pt-4 pb-5">
+                    <div className="flex items-start justify-between mb-1">
+                      <div>
+                        <p className="font-medium text-sm leading-tight" style={{ color: "#1a2e3f" }}>12847 Westover Hills Blvd</p>
+                        <p className="text-xs" style={{ color: "#7a9ab8" }}>Austin, TX 78704</p>
+                      </div>
+                      <p className="text-xl font-light shrink-0 ml-3" style={{ fontFamily: "'Lexend Deca', serif", color: "#0f172a" }}>$1,793,000</p>
+                    </div>
+
+                    <div className="flex gap-4 text-xs py-3 border-y my-3" style={{ color: "#7a9ab8", borderColor: "rgba(90,143,187,0.1)" }}>
+                      <span>3 bd</span>
+                      <span style={{ color: "rgba(90,143,187,0.3)" }}>|</span>
+                      <span>3 ba</span>
+                      <span style={{ color: "rgba(90,143,187,0.3)" }}>|</span>
+                      <span>1,781 sqft</span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 mb-4">
+                      <div className="rounded-2xl p-3" style={{ background: "#f0f7fd" }}>
+                        <p className="text-xs uppercase tracking-wide mb-1" style={{ color: "#7a9ab8" }}>Savings Goal</p>
+                        <p className="text-lg font-light" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#1a2e3f" }}>$50,000</p>
+                      </div>
+                      <div className="rounded-2xl p-3" style={{ background: "#f0f7fd" }}>
+                        <p className="text-xs uppercase tracking-wide mb-1" style={{ color: "#7a9ab8" }}>Property Fit</p>
+                        <p className="text-lg font-light" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#5a8fbb" }}>89/100</p>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-3">
+                      {["🏡", "🗺️", "📤"].map((icon, i) => (
+                        <button key={i} className="flex h-9 w-9 items-center justify-center rounded-full transition-all hover:scale-110"
+                          style={{ background: "#f0f7fd", border: "1px solid rgba(90,143,187,0.15)" }}>
+                          <span className="text-sm">{icon}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
-                <div className="relative overflow-hidden">
-                  <img src="https://royaltexan.com/wp-content/uploads/2025/03/001-15563-Republic-Ranch-Rd.webp" alt="Property" className="w-full h-44 object-cover" />
-                  <HeartClickAnimation />
-                  <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 backdrop-blur-sm shadow-sm">
-                    <span className="text-xs">⚠️</span>
-                    <span className="text-xs font-medium text-amber-700">Moderate Risk</span>
+
+                {/* Floating Risk Analysis card */}
+                <motion.div
+                  className="absolute rounded-2xl p-4 shadow-xl"
+                  style={{
+                    bottom: "0px",
+                    right: "0px",
+                    width: "200px",
+                    background: "white",
+                    border: "1px solid rgba(90,143,187,0.15)",
+                    zIndex: 10,
+                  }}
+                  initial={{ opacity: 0, y: 12, scale: 0.95 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, margin: "200px" }}
+                  transition={{ duration: 0.6, delay: 0.4 }}
+                >
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-base">⚠️</span>
+                    <p className="text-xs font-medium" style={{ color: "#1a2e3f" }}>Risk Analysis</p>
                   </div>
-                </div>
-                <div className="p-5">
-                  <p className="text-sm font-medium" style={{ color: "#1a2e3f" }}>15563 Republic Ranch Rd</p>
-                  <p className="text-xs mb-3" style={{ color: "#7a9ab8" }}>Austin, TX 78734</p>
-                  <p className="text-xl font-light mb-3" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#1a2e3f" }}>$1,793,000</p>
-                  <div className="flex gap-3 text-xs mb-4" style={{ color: "#7a9ab8" }}>
-                    <span>🛏 3 bed</span><span>🛁 3 bath</span><span>📐 1,781 sqft</span>
-                    <span className="ml-auto rounded-full px-2 py-0.5" style={{ background: "#e0eef8", color: "#3a6490" }}>Active</span>
+                  <p className="text-xs mb-2" style={{ color: "#7a9ab8" }}>
+                    Risk Score = <span className="font-semibold" style={{ color: "#3a6490" }}>6.2 / 10</span>
+                  </p>
+                  <div className="h-2 rounded-full overflow-hidden mb-2" style={{ background: "#e0eef8" }}>
+                    <motion.div
+                      className="h-full rounded-full"
+                      style={{ background: "linear-gradient(to right, #5a8fbb, #3a6490)" }}
+                      initial={{ width: "0%" }}
+                      whileInView={{ width: "62%" }}
+                      viewport={{ once: true, margin: "200px" }}
+                      transition={{ duration: 1.2, delay: 0.7, ease: "easeOut" }}
+                    />
                   </div>
-                  <div className="flex gap-2">
-                    <span className="rounded-full px-3 py-1 text-xs" style={{ background: "#e0eef8", color: "#3a6490" }}>Low Risk</span>
-                    <span className="rounded-full px-3 py-1 text-xs" style={{ background: "var(--sky-mid)", color: "var(--accent-blue)" }}>Good Budget Fit</span>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3 px-5 pb-5">
-                  <div className="rounded-2xl p-4" style={{ background: "#f0f7fd" }}>
-                    <p className="text-xs mb-1 uppercase tracking-wide" style={{ color: "#7a9ab8" }}>Savings Goal</p>
-                    <p className="text-lg font-light" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#1a2e3f" }}>$50,000</p>
-                  </div>
-                  <div className="rounded-2xl p-4" style={{ background: "#f0f7fd" }}>
-                    <p className="text-xs mb-1 uppercase tracking-wide" style={{ color: "#7a9ab8" }}>Property Fit</p>
-                    <p className="text-lg font-light" style={{ fontFamily: "'Cormorant Garamond', serif", color: "var(--accent-blue)" }}>89/100</p>
-                  </div>
-                </div>
+                  <p className="text-xs font-medium text-amber-600">Moderate Risk</p>
+                </motion.div>
+
               </div>
             </motion.div>
           </div>
@@ -659,7 +938,7 @@ export function LandingPage() {
           <div className="mb-28 grid items-center gap-16 md:grid-cols-2">
             <motion.div className="order-2 md:order-1"
               initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }} transition={{ duration: 0.8 }}>
+              viewport={{ once: true, margin: "200px" }} transition={{ duration: 0.8 }}>
               <div className="rounded-3xl p-8 text-white shadow-xl" style={{ background: "#1a2e3f" }}>
                 <div className="mb-6">
                   <p className="text-xs tracking-widest uppercase mb-2" style={{ color: "#7ec8e3" }}>Financial Health Score</p>
@@ -681,7 +960,7 @@ export function LandingPage() {
 
             <motion.div className="order-1 md:order-2 space-y-5"
               initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }} transition={{ duration: 0.8 }}>
+              viewport={{ once: true, margin: "200px" }} transition={{ duration: 0.8 }}>
               <div className="inline-flex rounded-2xl p-3 text-white" style={{ background: "#3a6490" }}>
                 <ShieldCheck className="h-6 w-6" />
               </div>
@@ -699,8 +978,8 @@ export function LandingPage() {
           <div className="mb-28 grid items-center gap-16 md:grid-cols-2">
             <motion.div className="space-y-5"
               initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }} transition={{ duration: 0.8 }}>
-              <div className="inline-flex rounded-2xl p-3 text-white" style={{ background: "var(--accent-blue)" }}>
+              viewport={{ once: true, margin: "200px" }} transition={{ duration: 0.8 }}>
+              <div className="inline-flex rounded-2xl p-3 text-white" style={{ background: "#5a8fbb" }}>
                 <TrendingUp className="h-6 w-6" />
               </div>
               <h3 className="text-3xl font-light" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#1a2e3f" }}>
@@ -713,7 +992,7 @@ export function LandingPage() {
             </motion.div>
 
             <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }} transition={{ duration: 0.8 }}>
+              viewport={{ once: true, margin: "200px" }} transition={{ duration: 0.8 }}>
               <div className="rounded-3xl p-8 text-white shadow-xl" style={{ background: "#1a2e3f" }}>
                 <div className="mb-4 flex items-center justify-between">
                   <span className="text-sm" style={{ color: "#7ec8e3" }}>Market Performance</span>
@@ -731,23 +1010,23 @@ export function LandingPage() {
           <div className="mb-28 grid items-center gap-16 md:grid-cols-2">
             <motion.div className="flex justify-center"
               initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }} transition={{ duration: 0.8 }}>
+              viewport={{ once: true, margin: "200px" }} transition={{ duration: 0.8 }}>
               <RoundUpCounter />
             </motion.div>
             <motion.div className="space-y-5"
               initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }} transition={{ duration: 0.8 }}>
+              viewport={{ once: true, margin: "200px" }} transition={{ duration: 0.8 }}>
               <div className="inline-flex rounded-2xl p-3 text-white" style={{ background: "#3a6490" }}>
                 <PiggyBank className="h-6 w-6" />
               </div>
               <h3 className="text-3xl font-light" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#1a2e3f" }}>
                 RoundUpBuddy
               </h3>
-              <p className="font-medium text-sm" style={{ color: "var(--accent-blue)" }}>Save spare change, grow real wealth.</p>
+              <p className="font-medium text-sm" style={{ color: "#5a8fbb" }}>Save spare change, grow real wealth.</p>
               <ul className="space-y-3">
                 {["Connect your bank securely", "Grocery trips, gas, dining — every cent counts", "Round up every purchase to the nearest dollar", "Earn without even thinking about it"].map((t) => (
                   <li key={t} className="flex items-start gap-3 text-sm font-light" style={{ color: "#5a7a96" }}>
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" style={{ color: "var(--accent-blue)" }} />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" style={{ color: "#5a8fbb" }} />
                     {t}
                   </li>
                 ))}
@@ -759,7 +1038,7 @@ export function LandingPage() {
           <div className="grid items-center gap-16 md:grid-cols-2">
             <motion.div className="space-y-5"
               initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }} transition={{ duration: 0.8 }}>
+              viewport={{ once: true, margin: "200px" }} transition={{ duration: 0.8 }}>
               <div className="inline-flex rounded-2xl p-3 text-white" style={{ background: "#1a2e3f" }}>
                 <Activity className="h-6 w-6" />
               </div>
@@ -773,7 +1052,7 @@ export function LandingPage() {
               </div>
             </motion.div>
             <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }} transition={{ duration: 0.8 }}>
+              viewport={{ once: true, margin: "200px" }} transition={{ duration: 0.8 }}>
               <LoanTrackerCard />
             </motion.div>
           </div>
@@ -799,7 +1078,7 @@ export function LandingPage() {
 
         <motion.div className="relative z-10 px-4"
           initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }} transition={{ duration: 0.9 }}>
+          viewport={{ once: true, margin: "200px" }} transition={{ duration: 0.9 }}>
           <p className="text-xs tracking-[0.3em] uppercase mb-6" style={{ color: "rgba(26,46,63,0.55)" }}>Begin Your Journey</p>
           <h2 className="mb-6" style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(2.5rem, 6vw, 5rem)", fontWeight: 300, lineHeight: 1.1, color: "#1a2e3f" }}>
             Ready to find<br /><em>your home?</em>
