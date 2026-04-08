@@ -9,6 +9,7 @@ import { SavingsTracker } from "./pages/SavingsTracker";
 import { Auth } from "./pages/Auth";
 import { PropertySearchPage } from "./pages/PropertySearchPage";
 import { FinancialProfileQuiz } from "./pages/FinancialProfileQuiz";
+import { RoundUpBuddy } from "./pages/RoundUpBuddy";
 
 export const router = createBrowserRouter([
   {
@@ -24,7 +25,7 @@ export const router = createBrowserRouter([
       { path: "login", Component: Auth },
       { path: "property-search", Component: PropertySearchPage },
       { path: "fpq", Component: FinancialProfileQuiz },
+      { path: "roundup", Component: RoundUpBuddy },
     ],
   },
 ]);
-
