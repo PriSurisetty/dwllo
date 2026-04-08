@@ -366,6 +366,7 @@ function HamburgerNav({ dwlloLogo }: { dwlloLogo: string }) {
   const navLinks = [
     { label: "Properties", to: "/properties" },
     { label: "Risk Analysis", to: "/risk" },
+    { label: "RoundUp Buddy", to: "/roundup" },
     { label: "Savings Tracker", to: "/savings" },
     { label: "Log In", to: "/login" },
     { label: "Get Started", to: "/fpq" },
