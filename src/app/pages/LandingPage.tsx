@@ -368,6 +368,7 @@ function HamburgerNav({ dwlloLogo }: { dwlloLogo: string }) {
     { label: "Risk Analysis", to: "/risk" },
     { label: "RoundUp Buddy", to: "/roundup" },
     { label: "Savings Tracker", to: "/savings" },
+    { label: "Property Value", to: "/property-evaluation" },
     { label: "Log In", to: "/login" },
     { label: "Get Started", to: "/fpq" },
   ];

@@ -1,14 +1,9 @@
-﻿import { useState } from "react";
+﻿import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "../components/ui/button";
-import { Label } from "../components/ui/label";
-import { Input } from "../components/ui/input";
-import { Progress } from "../components/ui/progress";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
-import { Checkbox } from "../components/ui/checkbox";
-import { ArrowLeft, ArrowRight, Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
+import { ArrowLeft, ArrowRight, Menu, X } from "lucide-react";
 import dwlloLogo from "../assets/dwllo-logo.png";
 
+/* ─── types ─────────────────────────────────────────────── */
 type FPQResponses = {
   primary: string;
   budget: string;
@@ -21,9 +16,103 @@ type FPQResponses = {
   rental: string;
 };
 
+/* ─── question definitions ──────────────────────────────── */
+const QUESTIONS = [
+  {
+    key: "primary" as keyof FPQResponses,
+    question: "What is your primary reason for buying?",
+    options: [
+      { value: "personal residence", label: "Personal residence" },
+      { value: "investment property", label: "Investment property" },
+      { value: "vacation home", label: "Vacation home" },
+    ],
+  },
+  {
+    key: "budget" as keyof FPQResponses,
+    question: "How would you describe your budget situation?",
+    options: [
+      { value: "very tight", label: "Very tight — I need to stay well under my max budget" },
+      { value: "somewhat tight", label: "Somewhat tight — little room for flexibility" },
+      { value: "comfortable", label: "Comfortable — I have some wiggle room" },
+      { value: "flexible", label: "Flexible — I can stretch for the right property" },
+      { value: "very flexible", label: "Very flexible — budget is not a primary concern" },
+    ],
+  },
+  {
+    key: "monthly" as keyof FPQResponses,
+    question: "What is your monthly budget range?",
+    options: [
+      { value: "<1500", label: "Under $1,500" },
+      { value: "1500-2500", label: "$1,500 – $2,500" },
+      { value: "2500-3500", label: "$2,500 – $3,500" },
+      { value: "3500+", label: "$3,500+" },
+    ],
+  },
+  {
+    key: "risk" as keyof FPQResponses,
+    question: "How comfortable are you with financial risk?",
+    options: [
+      { value: "conservative", label: "Conservative" },
+      { value: "moderate", label: "Moderate" },
+      { value: "aggressive", label: "Aggressive" },
+    ],
+  },
+  {
+    key: "priority" as keyof FPQResponses,
+    question: "Cash flow vs appreciation — if you could only have one, which would you prioritize?",
+    options: [
+      { value: "strong rental income", label: "Strong rental income" },
+      { value: "high long-term price growth", label: "High long-term price growth" },
+      { value: "best lifestyle fit", label: "Best lifestyle fit (schools, neighborhood, quality)" },
+    ],
+  },
+  {
+    key: "timeline" as keyof FPQResponses,
+    question: "How long do you realistically plan to own this property?",
+    options: [
+      { value: "<3", label: "Less than 3 years" },
+      { value: "3-5", label: "3 – 5 years" },
+      { value: "5-10", label: "5 – 10 years" },
+      { value: "10+", label: "10+ years" },
+    ],
+  },
+  {
+    key: "school" as keyof FPQResponses,
+    question: "How important is school quality in your property search?",
+    options: [
+      { value: "not important", label: "Not important" },
+      { value: "nice to have", label: "Nice to have" },
+      { value: "very important", label: "Very important" },
+    ],
+  },
+  {
+    key: "lean" as keyof FPQResponses,
+    question: "Which statement best describes your approach to this purchase?",
+    options: [
+      { value: "purely lifestyle", label: "Purely a lifestyle decision" },
+      { value: "primarily lifestyle", label: "Primarily lifestyle, but I want a decent investment" },
+      { value: "balanced", label: "A balance of lifestyle and investment" },
+      { value: "primarily investment", label: "Primarily an investment, but I want to enjoy living there" },
+      { value: "purely financial", label: "Purely a financial investment decision" },
+    ],
+  },
+  {
+    key: "rental" as keyof FPQResponses,
+    question: "Do you plan to rent this property now or in the future?",
+    options: [
+      { value: "never", label: "Never" },
+      { value: "maybe", label: "Maybe in the future" },
+      { value: "yes", label: "Yes, I plan to rent it out" },
+    ],
+  },
+] as const;
+
+const TOTAL = QUESTIONS.length;
+
+/* ─── component ─────────────────────────────────────────── */
 export function FinancialProfileQuiz() {
   const navigate = useNavigate();
-
+  const [step, setStep] = useState(0); // 0-indexed question index
   const [responses, setResponses] = useState<FPQResponses>({
     primary: "",
     budget: "",
@@ -35,691 +124,468 @@ export function FinancialProfileQuiz() {
     lean: "",
     rental: "",
   });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [animDir, setAnimDir] = useState<"forward" | "back">("forward");
+  const [animating, setAnimating] = useState(false);
 
-  function handleChange(field: keyof FPQResponses, value: string) {
-    setResponses((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+  const current = QUESTIONS[step];
+  const selectedValue = responses[current.key];
+  const progress = ((step + 1) / TOTAL) * 100;
+
+  useEffect(() => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Outfit:wght@300;400;500&display=swap";
+    document.head.appendChild(link);
+    return () => { document.head.removeChild(link); };
+  }, []);
+
+  function pick(value: string) {
+    setResponses((prev) => ({ ...prev, [current.key]: value }));
   }
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    localStorage.setItem("fpqResponses", JSON.stringify(responses));
-    navigate("/property-search");
+  function go(dir: "forward" | "back") {
+    if (animating) return;
+    setAnimDir(dir);
+    setAnimating(true);
+    setTimeout(() => {
+      if (dir === "forward") {
+        if (step < TOTAL - 1) setStep((s) => s + 1);
+        else {
+          localStorage.setItem("fpqResponses", JSON.stringify(responses));
+          navigate("/property-search");
+        }
+      } else {
+        if (step > 0) setStep((s) => s - 1);
+      }
+      setAnimating(false);
+    }, 320);
   }
 
-  const fieldStyle: React.CSSProperties = {
-    width: "100%",
-    marginTop: "0.7rem",
-    padding: "0.95rem 1rem",
-    borderRadius: "24px",
-    border: "1px solid #dbe3f0",
-    background: "#f8fbff",
-    color: "#1a2e3f",
-    fontSize: "15px",
-    outline: "none",
-  };
-
-  const questionCardStyle: React.CSSProperties = {
-    background: "white",
-    border: "1px solid var(--card-border)",
-    borderRadius: "24px",
-    padding: "1.15rem 1.2rem",
-    boxShadow: "0 4px 14px rgba(15, 23, 42, 0.04)",
-  };
+  const canAdvance = selectedValue !== "";
 
   return (
     <>
-      <div
-        style={{
-          minHeight: "100vh",
-          background: "var(--page-bg-gradient)",
-          padding: "3rem 1.25rem",
-          fontFamily: "var(--font-family)",
-        }}
-      >
-      <div
-        style={{
-          maxWidth: "860px",
-          margin: "0 auto",
-          background: "white",
-          borderRadius: "32px",
-          padding: "2.5rem",
-          boxShadow: "0 12px 35px rgba(15, 23, 42, 0.08)",
-          border: "1px solid var(--card-border)",
-        }}
-      >
-        <div style={{ marginBottom: "2rem" }}>
-          <h1
-            style={{
-              fontSize: "4rem",
-              marginBottom: "0.5rem",
-              color: "#1a2e3f",
-              fontWeight: 300,
-              fontFamily: "'Cormorant Garamond', serif"
-            }}
-          >
-            Financial Profile Quiz
-          </h1>
+      {/* ── global styles ── */}
+      <style>{`
+        .fpq-root {
+          font-family: 'Outfit', sans-serif;
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+          position: relative;
+          overflow-x: hidden;
+        }
 
-          <p
-            style={{
-              color: "#5a7a96",
-              fontSize: "0.875rem",
-              fontWeight: 300,
-              lineHeight: 1.625
-            }}
-          >
-            Answer a few quick questions so BudgetBuddy can personalize your
-            property search and match you with listings that fit your goals.
-          </p>
-        </div>
+        /* sky background */
+        .fpq-bg {
+          position: fixed;
+          inset: 0;
+          background:
+            radial-gradient(ellipse 120% 70% at 75% 20%, rgba(255,255,255,0.72) 0%, transparent 60%),
+            radial-gradient(ellipse 80% 50% at 20% 60%, rgba(255,255,255,0.45) 0%, transparent 55%),
+            linear-gradient(170deg, #c9dff0 0%, #a4c7e0 35%, #7eaed4 65%, #b5cfe8 100%);
+          z-index: 0;
+        }
 
-        <form onSubmit={handleSubmit} style={{ display: "grid", gap: "1rem" }}>
-          <div style={questionCardStyle}>
-            <label style={{ fontSize: "0.875rem", color: "#1a2e3f", fontWeight: 500, letterSpacing: "0.15em", textTransform: "uppercase" }}>
-              What is your primary reason for buying?
-            </label>
-            <select
-              value={responses.primary}
-              onChange={(e) => handleChange("primary", e.target.value)}
-              style={fieldStyle}
-            >
-              <option value="">Select one</option>
-              <option value="personal residence">Personal residence</option>
-              <option value="investment property">Investment property</option>
-              <option value="vacation home">Vacation home</option>
-            </select>
-          </div>
+        /* floating cloud blobs */
+        .fpq-cloud {
+          position: fixed;
+          border-radius: 50%;
+          background: rgba(255,255,255,0.6);
+          filter: blur(40px);
+          pointer-events: none;
+          z-index: 0;
+        }
 
-          <div style={questionCardStyle}>
-            <label style={{ fontSize: "0.875rem", color: "#1a2e3f", fontWeight: 500, letterSpacing: "0.15em", textTransform: "uppercase" }}>
-              How would you describe your budget situation?
-            </label>
-            <select
-              value={responses.budget}
-              onChange={(e) => handleChange("budget", e.target.value)}
-              style={fieldStyle}
-            >
-              <option value="">Select one</option>
-              <option value="very tight">
-                Very tight - I need to stay well under my max budget
-              </option>
-              <option value="somewhat tight">
-                Somewhat tight - Little room for flexibility
-              </option>
-              <option value="comfortable">
-                Comfortable - I have some wiggle room
-              </option>
-              <option value="flexible">
-                Flexible - I can stretch for the right property
-              </option>
-              <option value="very flexible">
-                Very flexible - Budget is not a primary concern
-              </option>
-            </select>
-          </div>
+        /* toolbar */
+        .fpq-toolbar {
+          position: fixed;
+          top: 0; left: 0; right: 0;
+          z-index: 100;
+          height: 60px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 0.6rem;
+          background: rgba(30,60,100,0.55);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          border-bottom: 1px solid rgba(255,255,255,0.2);
+          box-shadow: 0 2px 24px rgba(10,30,70,0.25);
+        }
+        .fpq-toolbar-logo {
+          height: 105px;
+          filter: brightness(0) invert(1);
+          opacity: 1;
+          cursor: pointer;
+          object-fit: contain;
+          margin-top: 8px;
+        }
+        .fpq-menu-btn {
+          background: rgba(255,255,255,0.18);
+          border: 1px solid rgba(255,255,255,0.35);
+          border-radius: 10px;
+          color: white;
+          width: 40px; height: 40px;
+          display: flex; align-items: center; justify-content: center;
+          cursor: pointer;
+          backdrop-filter: blur(8px);
+          transition: background 0.2s;
+        }
+        .fpq-menu-btn:hover { background: rgba(255,255,255,0.28); }
 
-          <div style={questionCardStyle}>
-            <label style={{ fontSize: "0.875rem", color: "#1a2e3f", fontWeight: 500, letterSpacing: "0.15em", textTransform: "uppercase" }}>
-              What is your monthly budget range?
-            </label>
-            <select
-              value={responses.monthly}
-              onChange={(e) => handleChange("monthly", e.target.value)}
-              style={fieldStyle}
-            >
-              <option value="">Select one</option>
-              <option value="<1500">&lt;$1,500</option>
-              <option value="1500-2500">$1,500–2,500</option>
-              <option value="2500-3500">$2,500–3,500</option>
-              <option value="3500+">$3,500+</option>
-            </select>
-          </div>
+        /* menu drawer */
+        .fpq-drawer {
+          position: fixed;
+          top: 0; right: 0; bottom: 0;
+          width: 260px;
+          background: rgba(10, 22, 35, 0.92);
+          backdrop-filter: blur(24px);
+          z-index: 200;
+          padding: 2rem 1.5rem;
+          display: flex;
+          flex-direction: column;
+          gap: 1.5rem;
+          transform: translateX(100%);
+          transition: transform 0.32s cubic-bezier(0.22,1,0.36,1);
+        }
+        .fpq-drawer.open { transform: translateX(0); }
+        .fpq-drawer a {
+          color: rgba(255,255,255,0.75);
+          text-decoration: none;
+          font-size: 0.95rem;
+          font-weight: 300;
+          letter-spacing: 0.05em;
+          transition: color 0.15s;
+        }
+        .fpq-drawer a:hover { color: white; }
+        .fpq-overlay {
+          position: fixed; inset: 0;
+          background: rgba(0,0,0,0.3);
+          z-index: 150;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.25s;
+        }
+        .fpq-overlay.open { opacity: 1; pointer-events: all; }
 
-          <div style={questionCardStyle}>
-            <label style={{ fontSize: "0.875rem", color: "#1a2e3f", fontWeight: 500, letterSpacing: "0.15em", textTransform: "uppercase" }}>
-              How comfortable are you with financial risk?
-            </label>
-            <select
-              value={responses.risk}
-              onChange={(e) => handleChange("risk", e.target.value)}
-              style={fieldStyle}
-            >
-              <option value="">Select one</option>
-              <option value="conservative">Conservative</option>
-              <option value="moderate">Moderate</option>
-              <option value="aggressive">Aggressive</option>
-            </select>
-          </div>
+        /* main quiz area */
+        .fpq-main {
+          position: relative;
+          z-index: 10;
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 7rem 1.25rem 5rem;
+        }
 
-          <div style={questionCardStyle}>
-            <label style={{ fontSize: "0.875rem", color: "#1a2e3f", fontWeight: 500, letterSpacing: "0.15em", textTransform: "uppercase" }}>
-              Cash Flow vs Appreciation – If you could only have ONE, which
-              would you prioritize?
-            </label>
-            <select
-              value={responses.priority}
-              onChange={(e) => handleChange("priority", e.target.value)}
-              style={fieldStyle}
-            >
-              <option value="">Select one</option>
-              <option value="strong rental income">Strong rental income</option>
-              <option value="high long-term price growth">
-                High long-term price growth
-              </option>
-              <option value="best lifestyle fit">
-                Best lifestyle fit (schools, neighborhood, home quality)
-              </option>
-            </select>
-          </div>
+        /* step counter */
+        .fpq-step-label {
+          display: inline-flex;
+          align-items: center;
+          background: rgba(15,30,50,0.45);
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+          border: 1px solid rgba(255,255,255,0.3);
+          border-radius: 999px;
+          padding: 0.4rem 1.1rem;
+          color: white;
+          font-size: 0.75rem;
+          font-weight: 600;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          margin-bottom: 1rem;
+          text-align: center;
+          box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+        }
 
-          <div style={questionCardStyle}>
-            <label style={{ fontSize: "0.875rem", color: "#1a2e3f", fontWeight: 500, letterSpacing: "0.15em", textTransform: "uppercase" }}>
-              How long do you realistically plan to own this property?
-            </label>
-            <select
-              value={responses.timeline}
-              onChange={(e) => handleChange("timeline", e.target.value)}
-              style={fieldStyle}
-            >
-              <option value="">Select one</option>
-              <option value="<3">&lt;3 years</option>
-              <option value="3-5">3–5</option>
-              <option value="5-10">5–10</option>
-              <option value="10+">10+</option>
-            </select>
-          </div>
+        /* card */
+        .fpq-card {
+          background: rgba(255,255,255,0.62);
+          backdrop-filter: blur(28px);
+          -webkit-backdrop-filter: blur(28px);
+          border: 1px solid rgba(255,255,255,0.7);
+          border-radius: 28px;
+          padding: 2.6rem 2.4rem 2rem;
+          width: 100%;
+          max-width: 620px;
+          box-shadow:
+            0 8px 32px rgba(30, 70, 120, 0.12),
+            0 2px 8px rgba(255,255,255,0.4) inset;
+          transition: opacity 0.28s ease, transform 0.28s ease;
+        }
+        .fpq-card.fade-out-forward {
+          opacity: 0;
+          transform: translateX(-36px);
+        }
+        .fpq-card.fade-out-back {
+          opacity: 0;
+          transform: translateX(36px);
+        }
 
-          <div style={questionCardStyle}>
-            <label style={{ fontSize: "0.875rem", color: "#1a2e3f", fontWeight: 500, letterSpacing: "0.15em", textTransform: "uppercase" }}>
-              How important is school quality in your property search?
-            </label>
-            <select
-              value={responses.school}
-              onChange={(e) => handleChange("school", e.target.value)}
-              style={fieldStyle}
-            >
-              <option value="">Select one</option>
-              <option value="not important">Not important</option>
-              <option value="nice to have">Nice to have</option>
-              <option value="very important">Very important</option>
-            </select>
-          </div>
+        .fpq-question {
+          font-family: 'Cormorant Garamond', serif;
+          font-size: 2rem;
+          font-weight: 400;
+          color: #1a2e3f;
+          line-height: 1.25;
+          margin-bottom: 1.8rem;
+        }
 
-          <div style={questionCardStyle}>
-            <label style={{ fontSize: "0.875rem", color: "#1a2e3f", fontWeight: 500, letterSpacing: "0.15em", textTransform: "uppercase" }}>
-              Lifestyle vs Investment Lean – Which statement best describes your
-              approach to this purchase?
-            </label>
-            <select
-              value={responses.lean}
-              onChange={(e) => handleChange("lean", e.target.value)}
-              style={fieldStyle}
-            >
-              <option value="purely lifestyle">
-                This is purely a lifestyle decision (where I want to live)
-              </option>
-              <option value="primarily lifestyle">
-                Primarily lifestyle, but I want it to be a decent investment
-              </option>
-              <option value="balanced">
-                Balance of lifestyle and investment considerations
-              </option>
-              <option value="primarily investment">
-                Primarily an investment, but I want to enjoy living there
-              </option>
-              <option value="purely financial">
-                This is purely a financial investment decision
-              </option>
-            </select>
-          </div>
+        /* option tiles */
+        .fpq-options {
+          display: flex;
+          flex-direction: column;
+          gap: 0.65rem;
+        }
+        .fpq-option {
+          background: rgba(255,255,255,0.55);
+          border: 1.5px solid rgba(200,220,240,0.7);
+          border-radius: 14px;
+          padding: 0.9rem 1.1rem;
+          cursor: pointer;
+          transition: all 0.18s ease;
+          font-size: 0.95rem;
+          color: #2a4060;
+          font-weight: 300;
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          user-select: none;
+        }
+        .fpq-option:hover {
+          background: rgba(255,255,255,0.82);
+          border-color: rgba(100,160,220,0.6);
+          transform: translateX(3px);
+        }
+        .fpq-option.selected {
+          background: rgba(255,255,255,0.92);
+          border-color: #5b9bd5;
+          color: #0f2030;
+        }
+        .fpq-option-dot {
+          width: 18px; height: 18px;
+          border-radius: 50%;
+          border: 1.5px solid rgba(100,160,210,0.5);
+          flex-shrink: 0;
+          background: transparent;
+          transition: all 0.18s;
+          position: relative;
+        }
+        .fpq-option.selected .fpq-option-dot {
+          border-color: #3a7fc1;
+          background: #3a7fc1;
+        }
+        .fpq-option.selected .fpq-option-dot::after {
+          content: '';
+          position: absolute;
+          top: 50%; left: 50%;
+          transform: translate(-50%,-50%);
+          width: 6px; height: 6px;
+          border-radius: 50%;
+          background: white;
+        }
 
-          <div style={questionCardStyle}>
-            <label style={{ fontSize: "0.875rem", color: "#1a2e3f", fontWeight: 500, letterSpacing: "0.15em", textTransform: "uppercase" }}>
-              Do you plan to rent this property now or in the future?
-            </label>
-            <select
-              value={responses.rental}
-              onChange={(e) => handleChange("rental", e.target.value)}
-              style={fieldStyle}
-            >
-              <option value="">Select one</option>
-              <option value="never">Never</option>
-              <option value="maybe">Maybe in the future</option>
-              <option value="yes">Yes, I plan to rent it out</option>
-            </select>
-          </div>
+        /* nav row */
+        .fpq-nav {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-top: 1.6rem;
+          gap: 0.75rem;
+        }
+        .fpq-btn-back {
+          display: flex; align-items: center; gap: 0.4rem;
+          background: rgba(180,210,240,0.45);
+          border: 1px solid rgba(255,255,255,0.55);
+          border-radius: 9999px;
+          padding: 0.6rem 1.1rem;
+          color: #2a4060;
+          font-size: 0.875rem;
+          cursor: pointer;
+          transition: background 0.15s;
+          font-family: 'Outfit', sans-serif;
+        }
+        .fpq-btn-back:hover { background: rgba(255,255,255,0.55); }
 
-          <div style={{ paddingTop: "0.75rem" }}>
-            <button
-              type="submit"
-              style={{
-                width: "100%",
-                padding: "1rem 1.2rem",
-                borderRadius: "9999px",
-                border: "none",
-                background: "#0f1e2b",
-                color: "white",
-                fontSize: "1rem",
-                fontWeight: 700,
-                cursor: "pointer",
-                boxShadow: "0 10px 24px rgba(26, 110, 245, 0.25)",
-              }}
-            >
-              Continue to Property Search
+        .fpq-btn-next {
+          display: flex; align-items: center; gap: 0.5rem;
+          background: #1a2e3f;
+          border: none;
+          border-radius: 9999px;
+          padding: 0.7rem 1.5rem;
+          color: white;
+          font-size: 0.9rem;
+          font-weight: 400;
+          letter-spacing: 0.05em;
+          cursor: pointer;
+          transition: all 0.18s;
+          font-family: 'Outfit', sans-serif;
+          flex: 1;
+          justify-content: center;
+        }
+        .fpq-btn-next:hover:not(:disabled) {
+          background: #0f1e2b;
+          transform: translateY(-1px);
+          box-shadow: 0 6px 20px rgba(15,30,43,0.3);
+        }
+        .fpq-btn-next:disabled {
+          opacity: 0.38;
+          cursor: not-allowed;
+        }
+
+        /* progress bar */
+        .fpq-progress-wrap {
+          position: fixed;
+          bottom: 0; left: 0; right: 0;
+          z-index: 50;
+          padding: 1rem 2rem 1.4rem;
+          background: linear-gradient(to top, rgba(15,30,60,0.35), transparent);
+          backdrop-filter: blur(6px);
+          -webkit-backdrop-filter: blur(6px);
+        }
+        .fpq-progress-inner {
+          max-width: 580px;
+          margin: 0 auto;
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+        }
+        .fpq-progress-label {
+          font-size: 0.68rem;
+          font-weight: 600;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: rgba(255,255,255,0.9);
+          white-space: nowrap;
+          flex-shrink: 0;
+          text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .fpq-progress-track {
+          flex: 1;
+          height: 7px;
+          background: rgba(255,255,255,0.2);
+          border-radius: 999px;
+          position: relative;
+          overflow: hidden;
+          box-shadow: inset 0 1px 3px rgba(0,0,0,0.12), 0 1px 0 rgba(255,255,255,0.1);
+        }
+        .fpq-progress-fill {
+          position: absolute;
+          top: 0; left: 0; bottom: 0;
+          background: linear-gradient(90deg, rgba(255,255,255,0.65), white);
+          border-radius: 999px;
+          transition: width 0.45s cubic-bezier(0.22,1,0.36,1);
+          box-shadow: 0 0 10px rgba(255,255,255,0.6);
+        }
+        .fpq-progress-pct {
+          font-size: 0.68rem;
+          font-weight: 600;
+          letter-spacing: 0.1em;
+          color: rgba(255,255,255,0.9);
+          white-space: nowrap;
+          flex-shrink: 0;
+          text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+      `}</style>
+
+      <div className="fpq-root">
+        {/* sky bg */}
+        <div className="fpq-bg" />
+        <div className="fpq-cloud" style={{ width: 480, height: 220, top: -80, right: -60 }} />
+        <div className="fpq-cloud" style={{ width: 300, height: 160, top: 60, right: 220, filter: "blur(30px)", background: "rgba(255,255,255,0.45)" }} />
+        <div className="fpq-cloud" style={{ width: 360, height: 180, bottom: "30%", left: -80 }} />
+        <div className="fpq-cloud" style={{ width: 200, height: 110, top: "40%", left: "30%", filter: "blur(50px)", background: "rgba(255,255,255,0.3)" }} />
+
+        {/* overlay for menu */}
+        <div
+          className={`fpq-overlay${menuOpen ? " open" : ""}`}
+          onClick={() => setMenuOpen(false)}
+        />
+
+        {/* drawer */}
+        <div className={`fpq-drawer${menuOpen ? " open" : ""}`}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
+            <img src={dwlloLogo} alt="dwllo" className="fpq-toolbar-logo"  />
+            <button onClick={() => setMenuOpen(false)} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.6)", cursor: "pointer" }}>
+              <X size={20} />
             </button>
           </div>
-        </form>
-      </div>
-    </div>
-
-    {/* ── FOOTER ── */}
-      <footer className="px-8 pt-16 pb-8" style={{ background: "#0f1e2b", color: "#7a9ab8" }}>
-        <div className="mx-auto mb-12 grid max-w-7xl grid-cols-1 gap-12 md:grid-cols-4">
-          <div className="space-y-5">
-            <img src={dwlloLogo} alt="dwllo" className="h-7 select-none" style={{ filter: "brightness(0) invert(0.7)" }} />
-            <p className="text-xs font-light leading-relaxed" style={{ color: "#3a5878" }}>
-              Your thoughtful companion for smarter property decisions.
-            </p>
-            <div className="flex gap-4" style={{ color: "#3a5878" }}>
-              <Facebook className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
-              <Twitter className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
-              <Instagram className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
-              <Linkedin className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
-            </div>
-          </div>
-
-          {[
-            { title: "Company", links: ["Contact Us", "About Us", "Blog", "FAQs"] },
-            { title: "Help", links: ["Help Center", "How dwllo Works", "Security Practices", "Editorial Guidelines"] },
-            { title: "Legal", links: ["Privacy Policy", "TX Privacy Policy", "Terms of Service", "Data Preferences"] },
-          ].map(({ title, links }) => (
-            <div key={title}>
-              <h4 className="mb-5 text-xs font-medium uppercase tracking-widest" style={{ color: "#5a7a96" }}>{title}</h4>
-              <ul className="space-y-3 text-xs font-light" style={{ color: "#3a5878" }}>
-                {links.map((l) => (
-                  <li key={l}><a href="#" className="transition-colors hover:text-slate-300">{l}</a></li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <a href="/property-search">Properties</a>
+          <a href="/risk">Risk Analysis</a>
+          <a href="/savings">Savings Tracker</a>
+          <a href="/login">Log In</a>
         </div>
 
-        <div className="mx-auto max-w-7xl border-t pt-8 text-center text-xs" style={{ borderColor: "#1a3048", color: "#2a4060" }}>
-          © 2026 dwllo. All rights reserved.
-        </div>
-      </footer>
-    </>
-  );
-}
+        {/* toolbar */}
+        <nav className="fpq-toolbar">
+          <img
+            src={dwlloLogo}
+            alt="dwllo"
+            className="fpq-toolbar-logo"
+            onClick={() => navigate("/")}
+          />
+          <button className="fpq-menu-btn" onClick={() => setMenuOpen(true)}>
+            <Menu size={18} />
+          </button>
+        </nav>
 
-interface QuizData {
-  // Step 1: Basic Info
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
+        {/* main */}
+        <main className="fpq-main">
+          <p className="fpq-step-label">{step + 1} of {TOTAL}</p>
 
-  // Step 2: Employment
-  employmentStatus: string;
-  employmentYears: string;
-
-  // Step 3: Existing Debts
-  hasStudentLoans: boolean;
-  hasCreditCardDebt: boolean;
-  hasAutoLoan: boolean;
-
-  // Step 4: Preferences
-  preferredLocation: string;
-  homeType: string;
-  mustHaves: string[];
-}
-
-interface FinancialProfileQuizProps {
-  onComplete?: (data: QuizData) => void;
-}
-
-export function FinancialProfileQuizComponent({ onComplete }: FinancialProfileQuizProps) {
-  const navigate = useNavigate();
-  const [step, setStep] = useState(1);
-  const totalSteps = 4;
-
-  const [formData, setFormData] = useState<QuizData>({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    employmentStatus: "",
-    employmentYears: "",
-    hasStudentLoans: false,
-    hasCreditCardDebt: false,
-    hasAutoLoan: false,
-    preferredLocation: "",
-    homeType: "",
-    mustHaves: [],
-  });
-
-  const updateField = (field: keyof QuizData, value: any) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-  };
-
-  const toggleMustHave = (feature: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      mustHaves: prev.mustHaves.includes(feature)
-        ? prev.mustHaves.filter((f) => f !== feature)
-        : [...prev.mustHaves, feature],
-    }));
-  };
-
-  const canProceed = () => {
-    switch (step) {
-      case 1:
-        return formData.firstName && formData.lastName && formData.email && formData.phone;
-      case 2:
-        return formData.employmentStatus && formData.employmentYears;
-      case 3:
-        return true; // Debts are optional
-      case 4:
-        return formData.preferredLocation && formData.homeType;
-      default:
-        return false;
-    }
-  };
-
-  const handleNext = () => {
-    if (step < totalSteps) {
-      setStep(step + 1);
-    } else {
-      // Complete the quiz
-      if (onComplete) {
-        onComplete(formData);
-      } else {
-        // Default behavior: navigate to property search
-        localStorage.setItem("quizData", JSON.stringify(formData));
-        navigate("/property-search");
-      }
-    }
-  };
-
-  const handleBack = () => {
-    if (step > 1) {
-      setStep(step - 1);
-    }
-  };
-
-  const progress = (step / totalSteps) * 100;
-
-  return (
-    <div className="max-w-2xl mx-auto p-6">
-      <div className="mb-8">
-        <div className="flex justify-between items-center mb-4">
-          <h1 className="text-3xl font-bold text-gray-900">Financial Profile Quiz</h1>
-          <span className="text-sm text-gray-500">
-            Step {step} of {totalSteps}
-          </span>
-        </div>
-        <Progress value={progress} className="w-full" />
-      </div>
-
-      <div className="space-y-6">
-        {/* Step 1: Basic Information */}
-        {step === 1 && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-2xl mb-2 text-gray-900">
-                Let's Get Started
-              </h2>
-              <p className="text-gray-600">
-                Tell us a bit about yourself to personalize your experience
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label className="mb-2 block">First Name</Label>
-                <Input
-                  placeholder="John"
-                  value={formData.firstName}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateField("firstName", e.target.value)}
-                />
-              </div>
-
-              <div>
-                <Label className="mb-2 block">Last Name</Label>
-                <Input
-                  placeholder="Doe"
-                  value={formData.lastName}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateField("lastName", e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div>
-              <Label className="mb-2 block">Email Address</Label>
-              <Input
-                type="email"
-                placeholder="john.doe@email.com"
-                value={formData.email}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateField("email", e.target.value)}
-              />
-            </div>
-
-            <div>
-              <Label className="mb-2 block">Phone Number</Label>
-              <Input
-                type="tel"
-                placeholder="(555) 123-4567"
-                value={formData.phone}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateField("phone", e.target.value)}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Step 2: Employment */}
-        {step === 2 && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-2xl mb-2 text-gray-900">
-                Employment Information
-              </h2>
-              <p className="text-gray-600">
-                Help us understand your employment situation
-              </p>
-            </div>
-
-            <div>
-              <Label className="mb-2 block">Employment Status</Label>
-              <Select
-                value={formData.employmentStatus}
-                onValueChange={(value: string) => updateField("employmentStatus", value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Full-time">Full-time Employee</SelectItem>
-                  <SelectItem value="Part-time">Part-time Employee</SelectItem>
-                  <SelectItem value="Self-employed">Self-employed</SelectItem>
-                  <SelectItem value="Contract">Contract Worker</SelectItem>
-                  <SelectItem value="Other">Other</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <Label className="mb-2 block">Years at Current Job</Label>
-              <Input
-                type="number"
-                step="0.5"
-                placeholder="4.5"
-                value={formData.employmentYears}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateField("employmentYears", e.target.value)}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Step 3: Existing Debts */}
-        {step === 3 && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-2xl mb-2 text-gray-900">
-                Existing Debt Overview
-              </h2>
-              <p className="text-gray-600">
-                Help us understand your current debt obligations
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-center gap-3 p-4 border border-gray-200 rounded-full">
-                <Checkbox
-                  id="student-loans"
-                  checked={formData.hasStudentLoans}
-                  onCheckedChange={(checked: boolean) =>
-                    updateField("hasStudentLoans", checked)
-                  }
-                />
-                <Label htmlFor="student-loans" className="cursor-pointer flex-1">
-                  I have student loans
-                </Label>
-              </div>
-
-              <div className="flex items-center gap-3 p-4 border border-gray-200 rounded-full">
-                <Checkbox
-                  id="credit-card"
-                  checked={formData.hasCreditCardDebt}
-                  onCheckedChange={(checked: boolean) =>
-                    updateField("hasCreditCardDebt", checked)
-                  }
-                />
-                <Label htmlFor="credit-card" className="cursor-pointer flex-1">
-                  I carry credit card debt
-                </Label>
-              </div>
-
-              <div className="flex items-center gap-3 p-4 border border-gray-200 rounded-full">
-                <Checkbox
-                  id="auto-loan"
-                  checked={formData.hasAutoLoan}
-                  onCheckedChange={(checked: boolean) =>
-                    updateField("hasAutoLoan", checked)
-                  }
-                />
-                <Label htmlFor="auto-loan" className="cursor-pointer flex-1">
-                  I have an auto loan
-                </Label>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Step 4: Preferences */}
-        {step === 4 && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-2xl mb-2 text-gray-900">
-                Your Home Preferences
-              </h2>
-              <p className="text-gray-600">
-                What are you looking for in your next home?
-              </p>
-            </div>
-
-            <div>
-              <Label className="mb-2 block">Preferred Location</Label>
-              <Select
-                value={formData.preferredLocation}
-                onValueChange={(value: string) => updateField("preferredLocation", value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a city" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Austin">Austin, TX</SelectItem>
-                  <SelectItem value="Dripping Springs">Dripping Springs, TX</SelectItem>
-                  <SelectItem value="Lakeway">Lakeway, TX</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <Label className="mb-2 block">Property Type</Label>
-              <Select
-                value={formData.homeType}
-                onValueChange={(value: string) => updateField("homeType", value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Single Family">Single Family Home</SelectItem>
-                  <SelectItem value="Condo">Condo</SelectItem>
-                  <SelectItem value="Townhouse">Townhouse</SelectItem>
-                  <SelectItem value="Any">Any Type</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <Label className="mb-3 block">Must-Have Features</Label>
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  "3+ bedrooms",
-                  "2+ bathrooms",
-                  "Good schools",
-                  "Low crime",
-                  "Modern home",
-                  "Large yard",
-                  "Pool",
-                  "Garage",
-                ].map((feature) => (
-                  <div
-                    key={feature}
-                    className={`p-3 border-2 rounded-full cursor-pointer transition-colors ${
-                      formData.mustHaves.includes(feature)
-                        ? "border-blue-600 bg-blue-50"
-                        : "border-gray-200 hover:border-gray-300"
-                    }`}
-                    onClick={() => toggleMustHave(feature)}
-                  >
-                    <span className="text-sm text-gray-900">{feature}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Navigation Buttons */}
-        <div className="flex gap-4 mt-8 pt-6 border-t border-gray-200">
-          {step > 1 && (
-            <Button
-              onClick={handleBack}
-              variant="outline"
-              className="flex items-center gap-2"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back
-            </Button>
-          )}
-          <Button
-            onClick={handleNext}
-            disabled={!canProceed()}
-            className="flex-1 flex items-center justify-center gap-2"
+          <div
+            className={`fpq-card${animating ? (animDir === "forward" ? " fade-out-forward" : " fade-out-back") : ""}`}
           >
-            {step === totalSteps ? "See Recommendations" : "Continue"}
-            <ArrowRight className="w-4 h-4" />
-          </Button>
+            <h2 className="fpq-question">{current.question}</h2>
+
+            <div className="fpq-options">
+              {current.options.map((opt) => (
+                <div
+                  key={opt.value}
+                  className={`fpq-option${selectedValue === opt.value ? " selected" : ""}`}
+                  onClick={() => pick(opt.value)}
+                >
+                  <span className="fpq-option-dot" />
+                  {opt.label}
+                </div>
+              ))}
+            </div>
+
+            <div className="fpq-nav">
+              {step > 0 ? (
+                <button className="fpq-btn-back" onClick={() => go("back")}>
+                  <ArrowLeft size={14} /> Back
+                </button>
+              ) : (
+                <div />
+              )}
+              <button
+                className="fpq-btn-next"
+                disabled={!canAdvance}
+                onClick={() => go("forward")}
+              >
+                {step === TOTAL - 1 ? "Find my home" : "Continue"} <ArrowRight size={15} />
+              </button>
+            </div>
+          </div>
+        </main>
+
+        {/* progress bar */}
+        <div className="fpq-progress-wrap">
+          <div className="fpq-progress-inner">
+            <span className="fpq-progress-label">{step + 1} of {TOTAL} questions</span>
+            <div className="fpq-progress-track">
+              <div className="fpq-progress-fill" style={{ width: `${progress}%` }} />
+            </div>
+            <span className="fpq-progress-pct">{Math.round(progress)}% complete</span>
+          </div>
         </div>
+
       </div>
-    </div>
+    </>
   );
 }

@@ -1,105 +1,117 @@
-import { Outlet, Link, NavLink, useLocation } from "react-router-dom";
-import { Home, TrendingUp, PiggyBank, User, LogIn, Map as MapIcon } from "lucide-react";
-import { Button } from "../components/ui/button";
+import { Outlet, Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { TrendingUp, PiggyBank, LogIn, Map as MapIcon } from "lucide-react";
+import dwlloLogo from "../assets/dwllo-logo.png";
 
 export function Root() {
   const location = useLocation();
+  const navigate = useNavigate();
   const isLandingPage = location.pathname === "/";
+  const isFPQ = location.pathname === "/fpq";
+  const hideChrome = isLandingPage || isFPQ;
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      {!isLandingPage && (
-        <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center h-16">
-              {/* Logo - Always links to Landing Page */}
-              <Link to="/" className="flex items-center gap-2">
-                <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                  <Home className="w-6 h-6 text-white" />
-                </div>
-                <span className="text-xl font-semibold text-gray-900">
-                  Budget<span className="text-blue-600">Buddy</span>
-                </span>
+      {!hideChrome && (
+        <header style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 50,
+          background: "rgba(255,255,255,0.55)",
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
+          borderBottom: "1px solid rgba(200,220,240,0.5)",
+          boxShadow: "0 2px 24px rgba(30,70,120,0.07)",
+        }}>
+          <div style={{
+            maxWidth: "1200px",
+            margin: "0 auto",
+            padding: "0 1.5rem",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            height: "64px",
+          }}>
+            <img
+              src={dwlloLogo}
+              alt="dwllo"
+              onClick={() => navigate("/")}
+              style={{
+                height: "36px",
+                filter: "brightness(0) saturate(100%) invert(14%) sepia(30%) saturate(800%) hue-rotate(185deg)",
+                cursor: "pointer",
+                opacity: 0.9,
+              }}
+            />
+            <nav style={{ display: "flex", alignItems: "center", gap: "0.2rem" }}>
+              {[
+                { to: "/dashboard", icon: <MapIcon size={15} />, label: "Properties" },
+                { to: "/risk-analysis", icon: <TrendingUp size={15} />, label: "Risk Analysis" },
+                { to: "/savings", icon: <PiggyBank size={15} />, label: "Savings Tracker" },
+              ].map(({ to, icon, label }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  style={({ isActive }) => ({
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.4rem",
+                    padding: "0.45rem 0.9rem",
+                    borderRadius: "8px",
+                    fontSize: "0.85rem",
+                    fontWeight: 400,
+                    letterSpacing: "0.02em",
+                    textDecoration: "none",
+                    transition: "all 0.15s",
+                    color: isActive ? "#1a3a5c" : "#4a6a88",
+                    background: isActive ? "rgba(90,143,187,0.12)" : "transparent",
+                    border: isActive ? "1px solid rgba(90,143,187,0.2)" : "1px solid transparent",
+                  })}
+                >
+                  {icon}{label}
+                </NavLink>
+              ))}
+              <div style={{ width: "1px", height: "20px", background: "rgba(100,150,200,0.25)", margin: "0 0.5rem" }} />
+              <Link
+                to="/login"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.4rem",
+                  padding: "0.45rem 1rem",
+                  borderRadius: "8px",
+                  fontSize: "0.85rem",
+                  fontWeight: 400,
+                  color: "#1a3a5c",
+                  textDecoration: "none",
+                  background: "rgba(90,143,187,0.1)",
+                  border: "1px solid rgba(90,143,187,0.2)",
+                  transition: "all 0.15s",
+                }}
+                onMouseEnter={e => (e.currentTarget.style.background = "rgba(90,143,187,0.18)")}
+                onMouseLeave={e => (e.currentTarget.style.background = "rgba(90,143,187,0.1)")}
+              >
+                <LogIn size={14} /> Log In
               </Link>
-
-              {/* Navigation Menu */}
-              <nav className="flex gap-1 items-center">
-                {/* Properties Button - Highlighted ONLY if on /properties */}
-                <NavLink
-                  to="/dashboard"
-                  className={({ isActive }) =>
-                    `px-4 py-2 rounded-lg transition-colors ${
-                      isActive && !isLandingPage
-                        ? "bg-blue-50 text-blue-600"
-                        : "text-gray-600 hover:bg-gray-100"
-                    }`
-                  }
-                >
-                  <div className="flex items-center gap-2">
-                    <MapIcon className="w-4 h-4" />
-                    <span>Properties</span>
-                  </div>
-                </NavLink>
-
-                {/* Risk Analysis Button */}
-                <NavLink
-                  to="/risk-analysis"
-                  className={({ isActive }) =>
-                    `px-4 py-2 rounded-lg transition-colors ${
-                      isActive ? "bg-blue-50 text-blue-600" : "text-gray-600 hover:bg-gray-100"
-                    }`
-                  }
-                >
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4" />
-                    <span>Risk Analysis</span>
-                  </div>
-                </NavLink>
-
-                {/* Savings Tracker Button */}
-                <NavLink
-                  to="/savings"
-                  className={({ isActive }) =>
-                    `px-4 py-2 rounded-lg transition-colors ${
-                      isActive ? "bg-blue-50 text-blue-600" : "text-gray-600 hover:bg-gray-100"
-                    }`
-                  }
-                >
-                  <div className="flex items-center gap-2">
-                    <PiggyBank className="w-4 h-4" />
-                    <span>Savings Tracker</span>
-                  </div>
-                </NavLink>
-
-                {/* Profile Icon / Login Section */}
-                <div className="ml-4 pl-4 border-l border-gray-200 flex items-center gap-3">
-                  <Link to="/login">
-                    <Button variant="ghost" size="sm" className="hidden md:flex gap-2 text-gray-600">
-                      <LogIn className="w-4 h-4" /> Log In
-                    </Button>
-                  </Link>
-                  <div className="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center border-2 border-white shadow-sm cursor-pointer hover:bg-blue-200 transition-colors">
-                    <User className="w-5 h-5 text-blue-600" />
-                  </div>
-                </div>
-              </nav>
-            </div>
+            </nav>
           </div>
         </header>
       )}
 
-      {/* Main Content Area */}
       <main className="relative z-10">
         <Outlet />
       </main>
 
-      {/* Footer */}
-      {!isLandingPage && (
-        <footer className="bg-white border-t border-gray-200 mt-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-gray-500 text-sm">
-            <p>© 2026 BudgetBuddy. All rights reserved.</p>
-          </div>
+      {!hideChrome && (
+        <footer style={{
+          background: "#0a1624",
+          borderTop: "1px solid rgba(255,255,255,0.06)",
+          marginTop: "4rem",
+          padding: "1.5rem 2rem",
+          textAlign: "center",
+          color: "#3a5878",
+          fontSize: "0.75rem",
+        }}>
+          <p>© 2026 dwllo. All rights reserved.</p>
         </footer>
       )}
     </div>

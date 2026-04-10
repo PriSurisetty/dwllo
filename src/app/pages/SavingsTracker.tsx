@@ -1,5 +1,7 @@
-import { useState, useMemo, type CSSProperties } from "react";
+import { useState, useMemo, useRef, type CSSProperties } from "react";
 import { PiggyBank, TrendingUp, Target, Plus, Trash2, Link as LinkIcon, RefreshCw, Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
+import Lottie from "lottie-react";
+import moneyAnimation from "../../assets/Money.json";
 import {
   LineChart,
   Line,
@@ -35,6 +37,7 @@ interface BankAccount {
 }
 
 export function SavingsTracker() {
+  const lottieRef = useRef<any>(null);
   const [isPlaidConnected, setIsPlaidConnected] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   
@@ -244,10 +247,14 @@ export function SavingsTracker() {
                 </li>
               </ul>
             </div>
-            <div className="hidden md:block">
-              <div className="w-32 h-32 bg-slate-100 rounded-full flex items-center justify-center">
-                <LinkIcon className="w-16 h-16 text-slate-500" />
-              </div>
+            <div className="hidden md:flex items-center justify-center" style={{ minWidth: 280 }}>
+              <Lottie
+                lottieRef={lottieRef}
+                animationData={moneyAnimation}
+                loop={true}
+                onDOMLoaded={() => lottieRef.current?.setSpeed(0.4)}
+                style={{ width: 450, height: 450, marginLeft: "-2rem", marginTop: "-3rem" }}
+              />
             </div>
           </div>
           <button
