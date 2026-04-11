@@ -127,6 +127,8 @@ export function FinancialProfileQuiz() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [animDir, setAnimDir] = useState<"forward" | "back">("forward");
   const [animating, setAnimating] = useState(false);
+  const [scores, setScores] = useState<Record<string, number> | null>(null);
+  const [scoresLoading, setScoresLoading] = useState(false);
 
   const current = QUESTIONS[step];
   const selectedValue = responses[current.key];
@@ -148,17 +150,34 @@ export function FinancialProfileQuiz() {
     if (animating) return;
     setAnimDir(dir);
     setAnimating(true);
-    setTimeout(() => {
+    setTimeout(async () => {
       if (dir === "forward") {
-        if (step < TOTAL - 1) setStep((s) => s + 1);
-        else {
+        if (step < TOTAL - 1) {
+          setStep((s) => s + 1);
+          setAnimating(false);
+        } else {
           localStorage.setItem("fpqResponses", JSON.stringify(responses));
-          navigate("/dashboard");
+          setScoresLoading(true);
+          setAnimating(false);
+          try {
+            const res = await fetch("http://127.0.0.1:5000/score", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(responses),
+            });
+            const data = await res.json();
+            setScores(data);
+          } catch (e) {
+            console.error("Score fetch failed:", e);
+            navigate("/dashboard");
+          } finally {
+            setScoresLoading(false);
+          }
         }
       } else {
         if (step > 0) setStep((s) => s - 1);
+        setAnimating(false);
       }
-      setAnimating(false);
     }, 320);
   }
 
@@ -588,6 +607,60 @@ export function FinancialProfileQuiz() {
         </div>
 
       </div>
+
+      {/* Scores overlay */}
+      {(scoresLoading || scores) && (
+        <div style={{
+          position: "fixed", inset: 0, background: "rgba(10,20,40,0.7)",
+          display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000,
+        }}>
+          {scoresLoading ? (
+            <div style={{ color: "white", fontSize: "1.2rem", fontWeight: 500 }}>
+              Calculating your profile…
+            </div>
+          ) : scores && (
+            <div style={{
+              background: "white", borderRadius: "20px", padding: "2.5rem",
+              maxWidth: "440px", width: "90%", boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
+            }}>
+              <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "#111827", marginBottom: "0.25rem" }}>
+                Your Financial Profile
+              </h2>
+              <p style={{ color: "#6b7280", fontSize: "0.9rem", marginBottom: "1.5rem" }}>
+                Here's how your answers score across key home-buying dimensions.
+              </p>
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", marginBottom: "2rem" }}>
+                {Object.entries(scores).map(([key, value]) => {
+                  const pct = value as number;
+                  const color = pct >= 80 ? "#16a34a" : pct >= 60 ? "#d97706" : "#dc2626";
+                  const label = key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+                  return (
+                    <div key={key}>
+                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.3rem" }}>
+                        <span style={{ fontSize: "0.88rem", fontWeight: 600, color: "#374151" }}>{label}</span>
+                        <span style={{ fontSize: "0.88rem", fontWeight: 700, color }}>{pct}</span>
+                      </div>
+                      <div style={{ height: "6px", borderRadius: "999px", background: "#e5e7eb" }}>
+                        <div style={{ height: "100%", borderRadius: "999px", width: `${pct}%`, background: color, transition: "width 0.6s ease" }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <button
+                onClick={() => navigate("/dashboard")}
+                style={{
+                  width: "100%", padding: "0.85rem", borderRadius: "12px", border: "none",
+                  background: "linear-gradient(135deg, #1a6ef5, #1557cc)", color: "white",
+                  fontWeight: 700, fontSize: "0.95rem", cursor: "pointer",
+                }}
+              >
+                View Matching Properties →
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </>
   );
 }
