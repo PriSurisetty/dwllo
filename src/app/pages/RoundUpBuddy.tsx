@@ -1,4 +1,26 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, CSSProperties } from "react";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+import { Switch } from "../components/ui/switch";
+import { Checkbox } from "../components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../components/ui/select";
+import { 
+  Plus, 
+  Settings2, 
+  History, 
+  Facebook, 
+  Twitter, 
+  Instagram, 
+  Linkedin 
+} from "lucide-react";
+import dwlloLogo from "../assets/dwllo-logo.png";
 
 interface Transaction {
   id: number;
@@ -29,24 +51,15 @@ export function RoundUpBuddy() {
   const [transferMode, setTransferMode] = useState<"manual" | "auto">(
     () => (localStorage.getItem(LS_MODE_KEY) as "manual" | "auto") ?? "manual"
   );
+
+  // MODIFIED: Initial state now defaults to all categories selected
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
     () => {
       const saved = localStorage.getItem(LS_CATS_KEY);
-      return saved ? JSON.parse(saved) : CATEGORIES;
+      return saved ? JSON.parse(saved) : CATEGORIES; 
     }
   );
 
-  // Persist settings to localStorage
-  useEffect(() => { localStorage.setItem(LS_MODE_KEY, transferMode); }, [transferMode]);
-  useEffect(() => { localStorage.setItem(LS_CATS_KEY, JSON.stringify(selectedCategories)); }, [selectedCategories]);
-
-  const toggleCategory = (cat: string) => {
-    setSelectedCategories((prev) =>
-      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
-    );
-  };
-
-  // Fetch round-up history
   const fetchHistory = () => {
     fetch("http://127.0.0.1:5001/roundup/history")
       .then((res) => res.json())
@@ -56,34 +69,67 @@ export function RoundUpBuddy() {
 
   useEffect(() => {
     fetchHistory();
-    const interval = setInterval(fetchHistory, 10000); // Poll every 10 seconds
+    const interval = setInterval(fetchHistory, 10000);
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    localStorage.setItem(LS_MODE_KEY, transferMode);
+    localStorage.setItem(LS_CATS_KEY, JSON.stringify(selectedCategories));
+  }, [transferMode, selectedCategories]);
 
   const handleSimulate = async () => {
-    if (!simulateAmount || parseFloat(simulateAmount) <= 0) return;
+    const amountNum = parseFloat(simulateAmount);
+    if (!simulateAmount || amountNum <= 0) return;
+    
     setIsLoading(true);
+    const roundupValue = Math.ceil(amountNum) - amountNum;
+    const isAuto = transferMode === "auto" && selectedCategories.includes(simulateCategory);
+
     try {
-      await fetch("http://127.0.0.1:5001/roundup/simulate", {
+      const response = await fetch("http://127.0.0.1:5001/roundup/simulate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: parseFloat(simulateAmount),
+          amount: amountNum,
           name: simulateName || "Test Transaction",
           category: simulateCategory,
         }),
       });
-      setSimulateAmount("");
-      setSimulateName("");
-      if (transferMode === "auto" && selectedCategories.includes(simulateCategory)) {
-        await fetch("http://127.0.0.1:5001/roundup/transfer", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ categories: selectedCategories }),
+
+      if (response.ok) {
+        // Optimistic UI Update
+        const newTxn: Transaction = {
+          id: Date.now(),
+          name: simulateName || "Test Transaction",
+          amount: amountNum,
+          roundup: roundupValue,
+          date: new Date().toISOString(),
+          category: simulateCategory,
+          status: isAuto ? "transferred" : "pending"
+        };
+
+        setHistory(prev => {
+          if (!prev) return null;
+          return {
+            ...prev,
+            transactions: [newTxn, ...prev.transactions],
+            total_pending: isAuto ? prev.total_pending : prev.total_pending + roundupValue,
+            total_saved: isAuto ? prev.total_saved + roundupValue : prev.total_saved
+          };
         });
+
+        if (isAuto) {
+          await fetch("http://127.0.0.1:5001/roundup/transfer", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+
+        setSimulateAmount("");
+        setSimulateName("");
+        setTimeout(fetchHistory, 500);
       }
-      fetchHistory();
     } catch (error) {
       console.error("Simulate error:", error);
     } finally {
@@ -108,365 +154,245 @@ export function RoundUpBuddy() {
     }
   };
 
-  const fieldStyle: React.CSSProperties = {
-    width: "100%",
-    padding: "0.75rem 1rem",
-    borderRadius: "12px",
-    border: "1px solid #dbe3f0",
-    background: "#f8fbff",
-    color: "#1f2937",
-    fontSize: "15px",
-    outline: "none",
+  const toggleCategory = (cat: string) => {
+    setSelectedCategories(prev => 
+      prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]
+    );
+  };
+
+  // ─── STYLING ───
+  const pageStyle: CSSProperties = {
+    minHeight: "100vh",
+    background: "#e6f2ff",
+    fontFamily: "'Lexend Deca', sans-serif",
+  };
+
+  const pageTitleStyle: CSSProperties = {
+    fontSize: "4rem",
+    fontFamily: "'Cormorant Garamond', serif",
+    color: "#1a2e3f",
+    fontWeight: 300,
+    marginBottom: "0.5rem",
+  };
+
+  const sectionHeaderStyle: CSSProperties = {
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    color: "#1a2e3f",
+    letterSpacing: "0.15em",
+    textTransform: "uppercase",
+    marginBottom: "1.5rem",
+    display: "flex",
+    alignItems: "center",
+    gap: "0.6rem"
+  };
+
+  const dwlloOutlineBox: CSSProperties = {
+    border: "1px solid #d1d5db", 
+    borderRadius: "24px",
+    padding: "2rem",
+    marginBottom: "2.5rem",
+    background: "rgba(255,255,255,0.2)",
+  };
+
+  const dwlloDashedBox: CSSProperties = {
+    border: "2px dashed #d1d5db", 
+    borderRadius: "24px",
+    padding: "2rem",
+    marginBottom: "2.5rem",
+    background: "transparent",
+  };
+
+  const dwlloButtonStyle: CSSProperties = {
+    background: "#1a2e3f",
+    color: "white",
+    borderRadius: "999px",
+    padding: "0.6rem 1.5rem",
+    fontSize: "0.7rem",
+    fontWeight: 500,
+    letterSpacing: "0.1em",
+    textTransform: "uppercase",
+    border: "none",
   };
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      background: "linear-gradient(180deg, #f8fbff 0%, #f3f6fb 100%)",
-      padding: "3rem 1.25rem",
-    }}>
-      <div style={{ maxWidth: "860px", margin: "0 auto" }}>
-
-        {/* Header */}
-        <div style={{ marginBottom: "2rem" }}>
-          <div style={{
-            display: "inline-block",
-            padding: "0.45rem 0.9rem",
-            borderRadius: "999px",
-            background: "#eaf2ff",
-            color: "#1a6ef5",
-            fontSize: "13px",
-            fontWeight: 600,
-            marginBottom: "1rem",
-          }}>
-            BudgetBuddy Feature
-          </div>
-          <h1 style={{ fontSize: "2.2rem", color: "#111827", marginBottom: "0.5rem" }}>
-            RoundUpBuddy
-          </h1>
-          <p style={{ color: "#6b7280", fontSize: "1rem", lineHeight: 1.6 }}>
-            Every purchase gets rounded up to the nearest dollar. The difference goes straight into your savings.
+    <div style={pageStyle}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12">
+        
+        <div style={{ marginBottom: "4rem" }}>
+          <h1 style={pageTitleStyle}>RoundUp Buddy</h1>
+          <p style={{ color: "#5a7a96", fontWeight: 300 }}>
+            Smart savings built into your daily spending habits.
           </p>
         </div>
 
-        {/* Stats Cards */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.5rem" }}>
-          <div style={{
-            background: "white",
-            borderRadius: "18px",
-            padding: "1.5rem",
-            boxShadow: "0 4px 14px rgba(15,23,42,0.06)",
-            border: "1px solid #eef2f7",
-          }}>
-            <p style={{ color: "#6b7280", fontSize: "0.85rem", marginBottom: "0.5rem" }}>Total Saved</p>
-            <p style={{ fontSize: "2rem", fontWeight: 700, color: "#16a34a" }}>
+        <div style={{ display: "flex", alignItems: "center", marginBottom: "4rem" }}>
+          <div style={{ flex: 1, paddingRight: "3rem" }}>
+            <h2 style={{ ...sectionHeaderStyle, marginBottom: "0.5rem" }}>Total Saved</h2>
+            <div style={{ fontSize: "4.5rem", fontWeight: 300, color: "#1a2e3f", fontFamily: "'Cormorant Garamond', serif" }}>
               ${history?.total_saved.toFixed(2) ?? "0.00"}
-            </p>
-            <p style={{ color: "#9ca3af", fontSize: "0.8rem" }}>Transferred to savings</p>
+            </div>
           </div>
-          <div style={{
-            background: "white",
-            borderRadius: "18px",
-            padding: "1.5rem",
-            boxShadow: "0 4px 14px rgba(15,23,42,0.06)",
-            border: "1px solid #eef2f7",
-          }}>
-            <p style={{ color: "#6b7280", fontSize: "0.85rem", marginBottom: "0.5rem" }}>Pending Round-Ups</p>
-            <p style={{ fontSize: "2rem", fontWeight: 700, color: "#1a6ef5" }}>
-              ${history?.total_pending.toFixed(2) ?? "0.00"}
-            </p>
-            <p style={{ color: "#9ca3af", fontSize: "0.8rem" }}>Ready to transfer</p>
-          </div>
-        </div>
+          
+          <div style={{ width: "1px", height: "100px", background: "white" }}></div>
 
-        {/* Transfer Mode Toggle */}
-        <div style={{
-          background: "white",
-          borderRadius: "18px",
-          padding: "1.25rem 1.5rem",
-          boxShadow: "0 4px 14px rgba(15,23,42,0.06)",
-          border: "1px solid #eef2f7",
-          marginBottom: "1.5rem",
-        }}>
-          <p style={{ fontWeight: 700, color: "#111827", marginBottom: "0.25rem" }}>Transfer Mode</p>
-          <p style={{ color: "#6b7280", fontSize: "0.85rem", marginBottom: "1rem" }}>
-            Choose how round-ups are moved to your savings.
-          </p>
-          <div style={{ display: "flex", gap: "0.75rem" }}>
-            {(["manual", "auto"] as const).map((mode) => (
-              <button
-                key={mode}
-                onClick={() => setTransferMode(mode)}
-                style={{
-                  flex: 1,
-                  padding: "0.75rem",
-                  borderRadius: "12px",
-                  border: `2px solid ${transferMode === mode ? "#7c3aed" : "#e5e7eb"}`,
-                  background: transferMode === mode ? "#f5f0ff" : "white",
-                  color: transferMode === mode ? "#7c3aed" : "#6b7280",
-                  fontWeight: 700,
-                  fontSize: "0.9rem",
-                  cursor: "pointer",
-                  transition: "all 0.15s ease",
-                }}
-              >
-                {mode === "manual" ? "Manual" : "Automatic"}
-                <p style={{ fontSize: "0.75rem", fontWeight: 400, marginTop: "0.25rem", color: transferMode === mode ? "#9d6fe8" : "#9ca3af" }}>
-                  {mode === "manual" ? "You control when to transfer" : "Transfers after each transaction"}
-                </p>
-              </button>
-            ))}
+          <div style={{ flex: 1, paddingLeft: "3rem" }}>
+            <h2 style={{ ...sectionHeaderStyle, marginBottom: "0.5rem" }}>Pending Transfer</h2>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ fontSize: "4.5rem", fontWeight: 300, color: "#5a8fbb", fontFamily: "'Cormorant Garamond', serif" }}>
+                ${history?.total_pending.toFixed(2) ?? "0.00"}
+              </div>
+              <Button onClick={handleTransfer} disabled={isLoading} style={dwlloButtonStyle}>
+                {isLoading ? "Processing..." : "Transfer Now"}
+              </Button>
+            </div>
           </div>
         </div>
 
-        {/* Transfer Button — only shown in manual mode */}
-        {/* Category Auto-Transfer Settings — only shown in auto mode */}
-        {transferMode === "auto" && (
-          <div style={{
-            background: "white",
-            borderRadius: "18px",
-            padding: "1.25rem 1.5rem",
-            boxShadow: "0 4px 14px rgba(15,23,42,0.06)",
-            border: "1px solid #eef2f7",
-            marginBottom: "1.5rem",
-          }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.25rem" }}>
-              <p style={{ fontWeight: 700, color: "#111827" }}>Auto-Transfer Categories</p>
-              <button
-                onClick={() =>
-                  setSelectedCategories(selectedCategories.length === CATEGORIES.length ? [] : CATEGORIES)
-                }
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "#1a6ef5",
-                  fontSize: "0.8rem",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                  padding: 0,
-                }}
-              >
-                {selectedCategories.length === CATEGORIES.length ? "Deselect All" : "Select All"}
-              </button>
-            </div>
-            <p style={{ color: "#6b7280", fontSize: "0.85rem", marginBottom: "1rem" }}>
-              Round-ups from these categories will transfer automatically after each purchase.
-            </p>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.5rem" }}>
-              {CATEGORIES.map((cat) => {
-                const active = selectedCategories.includes(cat);
-                return (
-                  <button
-                    key={cat}
-                    onClick={() => toggleCategory(cat)}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "0.5rem",
-                      padding: "0.6rem 0.85rem",
-                      borderRadius: "10px",
-                      border: `2px solid ${active ? "#7c3aed" : "#e5e7eb"}`,
-                      background: active ? "#f5f0ff" : "white",
-                      color: active ? "#7c3aed" : "#6b7280",
-                      fontWeight: 600,
-                      fontSize: "0.82rem",
-                      cursor: "pointer",
-                      textAlign: "left",
-                      transition: "all 0.15s ease",
-                    }}
-                  >
-                    <span style={{
-                      width: "16px",
-                      height: "16px",
-                      borderRadius: "4px",
-                      border: `2px solid ${active ? "#7c3aed" : "#d1d5db"}`,
-                      background: active ? "#7c3aed" : "white",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0,
-                    }}>
-                      {active && (
-                        <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-                          <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
-                      )}
-                    </span>
-                    {cat}
-                  </button>
-                );
-              })}
-            </div>
-            {selectedCategories.length === 0 && (
-              <p style={{ color: "#f59e0b", fontSize: "0.8rem", marginTop: "0.75rem", fontWeight: 600 }}>
-                No categories selected — no round-ups will auto-transfer.
-              </p>
-            )}
+        <hr style={{ border: "none", height: "1px", backgroundColor: "rgba(26, 46, 63, 0.15)", marginBottom: "4rem" }} />
+
+        <h2 style={sectionHeaderStyle}><Settings2 size={18} /> Transfer Mode</h2>
+        <div style={dwlloOutlineBox}>
+          <div className="flex items-center gap-4 mb-8">
+            <span style={{ fontSize: "0.9rem", color: transferMode === "manual" ? "#1a2e3f" : "#5a7a96", fontWeight: transferMode === "manual" ? 600 : 400 }}>Manual</span>
+            <Switch checked={transferMode === "auto"} onCheckedChange={(checked) => setTransferMode(checked ? "auto" : "manual")} />
+            <span style={{ fontSize: "0.9rem", color: transferMode === "auto" ? "#1a2e3f" : "#5a7a96", fontWeight: transferMode === "auto" ? 600 : 400 }}>Automatic</span>
           </div>
-        )}
-
-        {transferMode === "manual" && (
-        <div style={{ marginBottom: "1.5rem" }}>
-          <button
-            onClick={handleTransfer}
-            disabled={isLoading || !history || history.total_pending === 0}
-            style={{
-              width: "100%",
-              padding: "1rem",
-              borderRadius: "14px",
-              border: "none",
-              background: "linear-gradient(135deg, #7c3aed, #6d28d9)",
-              color: "white",
-              fontWeight: 700,
-              fontSize: "0.95rem",
-              cursor: "pointer",
-              opacity: isLoading || !history || history.total_pending === 0 ? 0.6 : 1,
-            }}
-          >
-            Transfer to Savings
-          </button>
-        </div>
-        )}
-
-        {/* Simulate Transaction (Sandbox Testing) */}
-        <div style={{
-          background: "white",
-          borderRadius: "18px",
-          padding: "1.5rem",
-          boxShadow: "0 4px 14px rgba(15,23,42,0.06)",
-          border: "1px solid #eef2f7",
-          marginBottom: "1.5rem",
-        }}>
-          <h3 style={{ fontWeight: 700, color: "#111827", marginBottom: "0.25rem" }}>
-            Simulate a Transaction
-          </h3>
-          <p style={{ color: "#6b7280", fontSize: "0.85rem", marginBottom: "1rem" }}>
-            Sandbox testing — simulate a purchase to see the round-up in action
-          </p>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr auto", gap: "0.75rem", alignItems: "end" }}>
-            <div>
-              <label style={{ fontSize: "0.8rem", color: "#374151", fontWeight: 600, display: "block", marginBottom: "0.4rem" }}>
-                Amount ($)
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                placeholder="6.50"
-                value={simulateAmount}
-                onChange={(e) => setSimulateAmount(e.target.value)}
-                style={fieldStyle}
-              />
-            </div>
-            <div>
-              <label style={{ fontSize: "0.8rem", color: "#374151", fontWeight: 600, display: "block", marginBottom: "0.4rem" }}>
-                Merchant Name
-              </label>
-              <input
-                type="text"
-                placeholder="Starbucks"
-                value={simulateName}
-                onChange={(e) => setSimulateName(e.target.value)}
-                style={fieldStyle}
-              />
-            </div>
-            <div>
-              <label style={{ fontSize: "0.8rem", color: "#374151", fontWeight: 600, display: "block", marginBottom: "0.4rem" }}>
-                Category
-              </label>
-              <select
-                value={simulateCategory}
-                onChange={(e) => setSimulateCategory(e.target.value)}
-                style={fieldStyle}
-              >
-                <option value="Shopping">Shopping</option>
-                <option value="Food and Drink">Food and Drink</option>
-                <option value="Travel">Travel</option>
-                <option value="Gas">Gas</option>
-                <option value="Healthcare">Healthcare</option>
-                <option value="Entertainment">Entertainment</option>
-              </select>
-            </div>
-            <button
-              onClick={handleSimulate}
-              disabled={isLoading}
-              style={{
-                padding: "0.75rem 1.25rem",
-                borderRadius: "12px",
-                border: "none",
-                background: "linear-gradient(135deg, #1a6ef5, #1557cc)",
-                color: "white",
-                fontWeight: 700,
-                fontSize: "0.9rem",
-                cursor: "pointer",
-                whiteSpace: "nowrap",
-              }}
-            >
-              + Add
-            </button>
-          </div>
-        </div>
-
-        {/* Transaction History */}
-        <div style={{
-          background: "white",
-          borderRadius: "18px",
-          padding: "1.5rem",
-          boxShadow: "0 4px 14px rgba(15,23,42,0.06)",
-          border: "1px solid #eef2f7",
-        }}>
-          <h3 style={{ fontWeight: 700, color: "#111827", marginBottom: "1rem" }}>
-            Transaction History
-          </h3>
-          {!history || history.transactions.length === 0 ? (
-            <p style={{ color: "#9ca3af", textAlign: "center", padding: "2rem 0" }}>
-              No transactions yet. Simulate one above or connect your bank!
-            </p>
-          ) : (
-            <div style={{ display: "grid", gap: "0.5rem" }}>
-              {/* Table Header */}
-              <div style={{
-                display: "grid",
-                gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr",
-                padding: "0.5rem 0.75rem",
-                background: "#f8fbff",
-                borderRadius: "10px",
-              }}>
-                {["Merchant", "Category", "Amount", "Round-Up", "Status"].map((h) => (
-                  <span key={h} style={{ fontSize: "0.78rem", fontWeight: 700, color: "#6b7280" }}>{h}</span>
+          
+          {transferMode === "auto" && (
+            <div className="space-y-6">
+              {/* MODIFIED: Removed the Select/Deselect All button container */}
+              <Label style={{ ...sectionHeaderStyle, fontSize: "0.7rem", marginBottom: "1rem" }}>Auto-transfer for these categories:</Label>
+              
+              <div className="flex flex-wrap gap-3">
+                {CATEGORIES.map(cat => (
+                  <div key={cat} className="flex items-center space-x-2 bg-white/40 px-4 py-2 rounded-xl border border-gray-300">
+                    <Checkbox id={cat} checked={selectedCategories.includes(cat)} onCheckedChange={() => toggleCategory(cat)} />
+                    <label htmlFor={cat} className="text-sm font-medium leading-none cursor-pointer text-[#1a2e3f]">{cat}</label>
+                  </div>
                 ))}
               </div>
-              {/* Rows */}
-              {history.transactions.map((txn) => (
-                <div key={txn.id} style={{
-                  display: "grid",
-                  gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr",
-                  padding: "0.75rem",
-                  borderRadius: "10px",
-                  border: "1px solid #f1f5f9",
-                  alignItems: "center",
-                }}>
-                  <span style={{ fontSize: "0.9rem", fontWeight: 600, color: "#111827" }}>{txn.name}</span>
-                  <span style={{ fontSize: "0.85rem", color: "#6b7280" }}>{txn.category}</span>
-                  <span style={{ fontSize: "0.9rem", color: "#374151" }}>${txn.amount.toFixed(2)}</span>
-                  <span style={{ fontSize: "0.9rem", fontWeight: 700, color: "#1a6ef5" }}>+${txn.roundup.toFixed(2)}</span>
-                  <span style={{
-                    display: "inline-block",
-                    padding: "0.2rem 0.6rem",
-                    borderRadius: "999px",
-                    fontSize: "0.75rem",
-                    fontWeight: 700,
-                    background: txn.status === "transferred" ? "#dcfce7" : "#eff6ff",
-                    color: txn.status === "transferred" ? "#16a34a" : "#1a6ef5",
-                  }}>
-                    {txn.status === "transferred" ? "Transferred" : "Pending"}
-                  </span>
-                </div>
-              ))}
             </div>
           )}
         </div>
 
+        <h2 style={sectionHeaderStyle}><Plus size={18} /> Transaction Simulator</h2>
+        <div style={dwlloDashedBox}>
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1.5fr 1fr", gap: "1.5rem", alignItems: "end" }}>
+            <div className="space-y-2">
+              <Label style={{ fontSize: "0.7rem", color: "#5a7a96", textTransform: "uppercase" }}>Merchant</Label>
+              <Input 
+                value={simulateName} 
+                onChange={(e) => setSimulateName(e.target.value)} 
+                placeholder="e.g. Starbucks" 
+                style={{ background: "rgba(255,255,255,0.6)", borderRadius: "12px", border: "1px solid #d1d5db" }} 
+              />
+            </div>
+            <div className="space-y-2">
+              <Label style={{ fontSize: "0.7rem", color: "#5a7a96", textTransform: "uppercase" }}>Amount</Label>
+              <Input 
+                type="number" 
+                value={simulateAmount} 
+                onChange={(e) => setSimulateAmount(e.target.value)} 
+                placeholder="0.00" 
+                style={{ background: "rgba(255,255,255,0.6)", borderRadius: "12px", border: "1px solid #d1d5db" }} 
+              />
+            </div>
+            <div className="space-y-2">
+              <Label style={{ fontSize: "0.7rem", color: "#5a7a96", textTransform: "uppercase" }}>Category</Label>
+              <Select value={simulateCategory} onValueChange={setSimulateCategory}>
+                <SelectTrigger style={{ background: "rgba(255,255,255,0.6)", borderRadius: "12px", border: "1px solid #d1d5db" }}>
+                  <SelectValue placeholder="Select Category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {CATEGORIES.map((cat) => (
+                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <Button onClick={handleSimulate} disabled={isLoading} style={dwlloButtonStyle}>
+              {isLoading ? "..." : "Simulate"}
+            </Button>
+          </div>
+        </div>
+
+        <h2 style={sectionHeaderStyle}><History size={18} /> Recent Activity</h2>
+        <div style={dwlloOutlineBox}>
+          <div style={{ width: "100%" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr", paddingBottom: "1rem", borderBottom: "1px solid #d1d5db" }}>
+              {["Merchant", "Category", "Amount", "Round Up", "Status"].map((h, i) => (
+                <span key={h} style={{ fontSize: "0.7rem", color: "#5a7a96", textTransform: "uppercase", letterSpacing: "0.1em", textAlign: i === 4 ? "right" : "left" }}>{h}</span>
+              ))}
+            </div>
+
+            {history?.transactions.map((txn) => (
+              <div key={txn.id} style={{
+                display: "grid",
+                gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr",
+                padding: "1.25rem 0",
+                alignItems: "center",
+                borderBottom: "0.5px dotted rgba(26, 46, 63, 0.2)",
+              }}>
+                <span style={{ fontSize: "0.95rem", color: "#1a2e3f" }}>{txn.name}</span>
+                <span style={{ fontSize: "0.85rem", color: "#5a7a96" }}>{txn.category}</span>
+                <span style={{ fontSize: "0.95rem", color: "#1a2e3f" }}>${txn.amount.toFixed(2)}</span>
+                <span style={{ fontSize: "0.95rem", fontWeight: 600, color: "#5a8fbb" }}>+${txn.roundup.toFixed(2)}</span>
+                <div style={{ textAlign: "right" }}>
+                  <span style={{
+                    padding: "0.3rem 0.8rem",
+                    borderRadius: "999px",
+                    fontSize: "0.65rem",
+                    fontWeight: 600,
+                    textTransform: "uppercase",
+                    background: txn.status === "transferred" ? "#dcfce7" : "#fff",
+                    color: txn.status === "transferred" ? "#16a34a" : "#1a2e3f",
+                    border: txn.status === "pending" ? "1px solid #1a2e3f" : "none"
+                  }}>
+                    {txn.status}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
+
+      <footer className="px-8 pt-16 pb-8" style={{ background: "#0f1e2b", color: "#7a9ab8" }}>
+        <div className="mx-auto mb-12 grid max-w-7xl grid-cols-1 gap-12 md:grid-cols-4">
+          <div className="space-y-5">
+            <img src={dwlloLogo} alt="dwllo" className="h-7 select-none" style={{ filter: "brightness(0) invert(0.7)" }} />
+            <p className="text-xs font-light leading-relaxed" style={{ color: "#3a5878" }}>
+              Your thoughtful companion for smarter property decisions.
+            </p>
+            <div className="flex gap-4" style={{ color: "#3a5878" }}>
+              <Facebook className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
+              <Twitter className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
+              <Instagram className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
+              <Linkedin className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
+            </div>
+          </div>
+
+          {[
+            { title: "Company", links: ["Contact Us", "About Us", "Blog", "FAQs"] },
+            { title: "Help", links: ["Help Center", "How dwllo Works", "Security Practices", "Editorial Guidelines"] },
+            { title: "Legal", links: ["Privacy Policy", "TX Privacy Policy", "Terms of Service", "Data Preferences"] },
+          ].map(({ title, links }) => (
+            <div key={title}>
+              <h4 className="mb-5 text-xs font-medium uppercase tracking-widest" style={{ color: "#5a7a96" }}>{title}</h4>
+              <ul className="space-y-3 text-xs font-light" style={{ color: "#3a5878" }}>
+                {links.map((l) => (
+                  <li key={l}><a href="#" className="transition-colors hover:text-slate-300">{l}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="mx-auto max-w-7xl border-t pt-8 text-center text-xs" style={{ borderColor: "#1a3048", color: "#2a4060" }}>
+          © 2026 dwllo. All rights reserved.
+        </div>
+      </footer>
     </div>
   );
 }
