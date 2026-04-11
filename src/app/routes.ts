@@ -1,6 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
 import { Root } from "./pages/Root";
-import { LandingPage } from "./pages/LandingPage";
+import { NewUserLandingPage } from "./pages/NewUserLandingPage";
 import { Home } from "./pages/AccountHome";
 import { Quiz } from "./pages/Quiz";
 import { PropertyDetail } from "./pages/PropertyDetail";
@@ -17,7 +17,7 @@ export const router = createBrowserRouter([
     path: "/",
     Component: Root,
     children: [
-      { index: true, Component: LandingPage },
+      { index: true, Component: NewUserLandingPage },
       { path: "quiz", Component: Quiz },
       { path: "dashboard", Component: Home },
       { path: "property/:id", Component: PropertyDetail },
