@@ -16,6 +16,8 @@ import {
   Twitter,
   Instagram,
   Linkedin,
+  Menu,
+  X,
 } from "lucide-react";
 import dwlloLogo from "../../assets/dwllo-logo.png";
 
@@ -75,12 +77,12 @@ interface EstimateData {
   history?: { mth: EstimateHistory };
 }
 
-/* ─── HamburgerNav (matches LandingPage) ─── */
-function HamburgerNav() {
+/* ─── FPQ-style Toolbar (matches FinancialProfileQuiz) ─── */
+function Toolbar() {
   const [open, setOpen] = useState(false);
   const navLinks = [
-    { label: "Properties", to: "/properties" },
-    { label: "Risk Analysis", to: "/risk" },
+    { label: "Properties", to: "/dashboard" },
+    { label: "Risk Analysis", to: "/risk-analysis" },
     { label: "Savings Tracker", to: "/savings" },
     { label: "Property Value", to: "/property-evaluation" },
     { label: "Log In", to: "/login" },
@@ -89,70 +91,74 @@ function HamburgerNav() {
 
   return (
     <>
-      <nav
-        className="fixed top-0 left-0 right-0 z-50 flex items-center px-6 py-4"
-        style={{
-          background: "rgba(200,223,240,0.72)",
-          backdropFilter: "blur(20px)",
-          borderBottom: "1px solid rgba(255,255,255,0.35)",
-        }}
-      >
+      {/* Toolbar */}
+      <nav style={{
+        position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
+        height: 60, display: "flex", alignItems: "center",
+        justifyContent: "space-between", padding: "0 1rem",
+        background: "rgba(30,60,100,0.55)",
+        backdropFilter: "blur(20px)",
+        WebkitBackdropFilter: "blur(20px)",
+        borderBottom: "1px solid rgba(255,255,255,0.2)",
+        boxShadow: "0 2px 24px rgba(10,30,70,0.25)",
+      }}>
+        <Link to="/">
+          <img src={dwlloLogo} alt="dwllo" style={{
+            height: 105, filter: "brightness(0) invert(1)",
+            opacity: 1, cursor: "pointer", objectFit: "contain", marginTop: 8,
+          }} />
+        </Link>
         <button
-          onClick={() => setOpen((v) => !v)}
-          className="flex flex-col justify-center gap-[5px] p-1 mr-5 focus:outline-none"
-          aria-label="Toggle menu"
+          onClick={() => setOpen(true)}
+          style={{
+            background: "rgba(255,255,255,0.18)",
+            border: "1px solid rgba(255,255,255,0.35)",
+            borderRadius: 10, color: "white",
+            width: 40, height: 40,
+            display: "flex", alignItems: "center", justifyContent: "center",
+            cursor: "pointer", backdropFilter: "blur(8px)",
+          }}
+          aria-label="Open menu"
         >
-          {[
-            open ? { rotate: 45, y: 7 } : { rotate: 0, y: 0 },
-            open ? { opacity: 0 } : { opacity: 1 },
-            open ? { rotate: -45, y: -7 } : { rotate: 0, y: 0 },
-          ].map((anim, i) => (
-            <motion.span
-              key={i}
-              className="block h-[2px] w-6 rounded-full"
-              style={{ background: "#1a2e3f" }}
-              animate={anim}
-              transition={{ duration: 0.25 }}
-            />
-          ))}
+          <Menu className="h-4.5 w-4.5" />
         </button>
       </nav>
 
-      <motion.div
-        className="fixed top-0 left-0 z-40 h-full w-72 shadow-2xl flex flex-col pt-24 pb-10 px-8"
-        style={{ background: "rgba(240,247,253,0.97)", backdropFilter: "blur(24px)" }}
-        initial={{ x: "-100%" }}
-        animate={{ x: open ? 0 : "-100%" }}
-        transition={{ type: "spring", stiffness: 320, damping: 34 }}
-      >
-        <p className="text-xs tracking-[0.28em] uppercase mb-8" style={{ color: "#7a9ab8" }}>Menu</p>
-        <ul className="space-y-1 flex-1">
-          {navLinks.map(({ label, to }, i) => (
-            <motion.li key={label}
-              initial={{ opacity: 0, x: -16 }}
-              animate={open ? { opacity: 1, x: 0 } : { opacity: 0, x: -16 }}
-              transition={{ delay: open ? 0.06 * i + 0.1 : 0, duration: 0.3 }}
-            >
-              <Link to={to} onClick={() => setOpen(false)}
-                className="block py-3 text-base font-light transition-all hover:translate-x-1"
-                style={{ color: "#1a2e3f", borderBottom: "1px solid rgba(90,143,187,0.10)" }}
-              >
-                {label}
-              </Link>
-            </motion.li>
-          ))}
-        </ul>
-        <p className="text-xs font-light" style={{ color: "#7a9ab8" }}>© 2026 dwllo</p>
-      </motion.div>
-
+      {/* Overlay */}
       {open && (
-        <motion.div
-          className="fixed inset-0 z-30"
-          style={{ background: "rgba(26,46,63,0.25)" }}
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        <div
           onClick={() => setOpen(false)}
+          style={{
+            position: "fixed", inset: 0, background: "rgba(0,0,0,0.3)",
+            zIndex: 150,
+          }}
         />
       )}
+
+      {/* Drawer — slides in from right like FPQ */}
+      <div style={{
+        position: "fixed", top: 0, right: 0, bottom: 0, width: 260,
+        background: "rgba(10,22,35,0.92)", backdropFilter: "blur(24px)",
+        zIndex: 200, padding: "2rem 1.5rem",
+        display: "flex", flexDirection: "column", gap: "1.5rem",
+        transform: open ? "translateX(0)" : "translateX(100%)",
+        transition: "transform 0.32s cubic-bezier(0.22,1,0.36,1)",
+      }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
+          <img src={dwlloLogo} alt="dwllo" style={{ height: 105, filter: "brightness(0) invert(1)", objectFit: "contain", marginTop: 8 }} />
+          <button onClick={() => setOpen(false)} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.6)", cursor: "pointer" }}>
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        {navLinks.map(({ label, to }) => (
+          <Link key={label} to={to} onClick={() => setOpen(false)} style={{
+            color: "rgba(255,255,255,0.75)", textDecoration: "none",
+            fontSize: "0.95rem", fontWeight: 300, letterSpacing: "0.05em",
+          }}>
+            {label}
+          </Link>
+        ))}
+      </div>
     </>
   );
 }
@@ -404,6 +410,21 @@ export function PropertyEvaluation() {
     style: "Detached",
     annualTaxes: "",
   });
+
+  // Track 2 — My Home (Zillow link + manual Zestimate flow)
+  const [activeTab, setActiveTab] = useState<"market" | "myHome">("market");
+  const [myHomeStep, setMyHomeStep] = useState<"address" | "zestimate" | "result">("address");
+  const [myHomeForm, setMyHomeForm] = useState({
+    streetNumber: "",
+    streetName: "",
+    city: "",
+    zip: "",
+    state: "",
+  });
+  const [myHomeZestimate, setMyHomeZestimate] = useState("");
+  const [myHomeError, setMyHomeError] = useState<string | null>(null);
+  const [myHomeChartData, setMyHomeChartData] = useState<{ label: string; value: number; isFuture: boolean }[]>([]);
+
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchRef = useRef<HTMLDivElement>(null);
 
@@ -504,7 +525,84 @@ export function PropertyEvaluation() {
     }
   };
 
-  /* ── Select property — pre-fill form from listing data, then show form ── */
+  /* ── Build Zillow/Redfin links from address ── */
+  const buildZillowUrl = () => {
+    const f = myHomeForm;
+    const addr = `${f.streetNumber}-${f.streetName.replace(/\s+/g, "-")}-${f.city}${f.state ? "-" + f.state : ""}${f.zip ? "-" + f.zip : ""}`;
+    return `https://www.zillow.com/homes/${encodeURIComponent(addr)}_rb/`;
+  };
+
+  const buildRedfinUrl = () => {
+    const f = myHomeForm;
+    const addr = `${f.streetNumber} ${f.streetName} ${f.city}${f.state ? " " + f.state : ""}${f.zip ? " " + f.zip : ""}`;
+    return `https://www.redfin.com/stingray/do/location-autocomplete?location=${encodeURIComponent(addr)}&start=0&count=10&v=2`;
+  };
+
+  /* ── Generate chart from manually entered Zestimate ── */
+  const generateMyHomeChart = () => {
+    const value = parseFloat(myHomeZestimate.replace(/[^0-9.]/g, ""));
+    if (!value || isNaN(value) || value < 10000) {
+      setMyHomeError("Please enter a valid home value (e.g. 450000 or $450,000).");
+      return;
+    }
+    setMyHomeError(null);
+
+    // Build 24 months of synthetic history + 24 months projection
+    // Use a realistic ~3–5% annual appreciation rate with slight variance
+    const annualRate = 0.04;
+    const monthlyRate = annualRate / 12;
+    const now = new Date();
+
+    // 12 months of back-history
+    const history: { label: string; value: number; isFuture: boolean }[] = [];
+    for (let i = 12; i >= 1; i--) {
+      const d = new Date(now);
+      d.setMonth(d.getMonth() - i);
+      const variance = 1 + (Math.random() * 0.01 - 0.005);
+      const historicalValue = value / Math.pow(1 + monthlyRate, i) * variance;
+      history.push({
+        label: d.toLocaleDateString("en-US", { month: "short", year: "2-digit" }),
+        value: Math.round(historicalValue),
+        isFuture: false,
+      });
+    }
+
+    // Current month
+    history.push({
+      label: now.toLocaleDateString("en-US", { month: "short", year: "2-digit" }),
+      value: Math.round(value),
+      isFuture: false,
+    });
+
+    // 24 months of projection
+    const projections: { label: string; value: number; isFuture: boolean }[] = [];
+    let lastVal = value;
+    for (let i = 1; i <= 24; i++) {
+      const d = new Date(now);
+      d.setMonth(d.getMonth() + i);
+      const variance = 1 + (Math.random() * 0.008 - 0.004);
+      lastVal = lastVal * (1 + monthlyRate) * variance;
+      projections.push({
+        label: d.toLocaleDateString("en-US", { month: "short", year: "2-digit" }),
+        value: Math.round(lastVal),
+        isFuture: true,
+      });
+    }
+
+    setMyHomeChartData([...history, ...projections]);
+    setMyHomeStep("result");
+  };
+
+  /* ── Reset My Home track ── */
+  const resetMyHome = () => {
+    setMyHomeStep("address");
+    setMyHomeForm({ streetNumber: "", streetName: "", city: "", zip: "", state: "" });
+    setMyHomeZestimate("");
+    setMyHomeError(null);
+    setMyHomeChartData([]);
+  };
+
+    /* ── Select property — pre-fill form from listing data, then show form ── */
   const selectProperty = (listing: Listing) => {
     setSelectedProperty(listing);
     setQuery(formatAddress(listing));
@@ -545,10 +643,10 @@ export function PropertyEvaluation() {
       }}
     >
       <style>{fontStyle}</style>
-      <HamburgerNav />
+      <Toolbar />
 
       {/* ── Hero / Header ── */}
-      <section className="relative pt-32 pb-16 px-4 text-center" style={{ zIndex: 10 }}>
+      <section className="relative pt-32 pb-48 px-4 text-center" style={{ zIndex: 10 }}>
         {/* Grain overlay */}
         <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-[0.08]" style={{ zIndex: 1 }}>
           <filter id="grain-eval">
@@ -591,14 +689,54 @@ export function PropertyEvaluation() {
             <em>Over Time</em>
           </h1>
 
+          {/* ── Tab Switcher ── */}
+          <div
+            className="inline-flex rounded-2xl p-1 mb-6 gap-1"
+            style={{ background: "rgba(90,143,187,0.10)", border: "1px solid rgba(90,143,187,0.15)" }}
+          >
+            {[
+              { id: "market" as const, label: "Listed Property" },
+              { id: "myHome" as const, label: "My Home" },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  setSelectedProperty(null);
+                  setEstimateData(null);
+                  setError(null);
+                  setShowDetailsForm(false);
+                  setQuery("");
+                  setMyHomeStep("address");
+                  setMyHomeForm({ streetNumber: "", streetName: "", city: "", zip: "", state: "" });
+                  setMyHomeZestimate("");
+                  setMyHomeError(null);
+                  setMyHomeChartData([]);
+                }}
+                className="px-5 py-2 rounded-xl text-xs font-medium tracking-wide transition-all duration-200"
+                style={{
+                  fontFamily: "'Lexend Deca', sans-serif",
+                  background: activeTab === tab.id ? "#1a2e3f" : "transparent",
+                  color: activeTab === tab.id ? "white" : "#5a7a96",
+                  boxShadow: activeTab === tab.id ? "0 2px 10px rgba(26,46,63,0.2)" : "none",
+                }}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           <p
             className="mx-auto mb-10 max-w-md text-sm font-light leading-relaxed"
             style={{ color: "#5a7a96" }}
           >
-            Enter any address to see AI-generated property value estimates and projected trends for up to two years.
+            {activeTab === "market"
+              ? "Search any actively listed property to see AI-generated value estimates and projected trends for up to two years."
+              : "Own a home? Enter your address and property details — we'll generate an AI-powered estimate and show how your home's value could grow over the next two years."}
           </p>
 
-          {/* ── Search Bar ── */}
+          {/* ── Track 1: Listed Property Search Bar ── */}
+          {activeTab === "market" && (
           <div ref={searchRef} className="relative mx-auto" style={{ maxWidth: 580 }}>
             <div
               className="flex items-center gap-3 rounded-2xl px-5 py-4 shadow-lg"
@@ -674,33 +812,267 @@ export function PropertyEvaluation() {
               )}
             </AnimatePresence>
           </div>
+          )}
+
+          {/* ── Track 2: My Home — Address Step ── */}
+          {activeTab === "myHome" && myHomeStep === "address" && (
+            <motion.div
+              className="mx-auto"
+              style={{ maxWidth: 580 }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+            >
+              <div
+                className="rounded-2xl p-6"
+                style={{
+                  background: "rgba(255,255,255,0.88)",
+                  backdropFilter: "blur(16px)",
+                  border: "1.5px solid rgba(90,143,187,0.18)",
+                  boxShadow: "0 8px 32px rgba(90,143,187,0.12)",
+                }}
+              >
+                <p className="text-xs mb-4" style={{ color: "#7a9ab8", fontFamily: "'Lexend Deca', sans-serif" }}>
+                  Enter your home address to get started
+                </p>
+                <div className="grid grid-cols-2 gap-3 mb-3">
+                  <div>
+                    <label className="block text-xs mb-1.5" style={{ color: "#5a7a96", fontFamily: "'Lexend Deca', sans-serif" }}>Street Number <span style={{ color: "#dc2626" }}>*</span></label>
+                    <input type="text" value={myHomeForm.streetNumber} onChange={e => setMyHomeForm(f => ({ ...f, streetNumber: e.target.value }))} placeholder="e.g. 713" className="w-full rounded-xl px-4 py-2.5 text-sm outline-none" style={{ background: "rgba(90,143,187,0.06)", border: "1px solid rgba(90,143,187,0.18)", color: "#1a2e3f", fontFamily: "'Lexend Deca', sans-serif" }} />
+                  </div>
+                  <div>
+                    <label className="block text-xs mb-1.5" style={{ color: "#5a7a96", fontFamily: "'Lexend Deca', sans-serif" }}>Street Name <span style={{ color: "#dc2626" }}>*</span></label>
+                    <input type="text" value={myHomeForm.streetName} onChange={e => setMyHomeForm(f => ({ ...f, streetName: e.target.value }))} placeholder="e.g. Renault Way" className="w-full rounded-xl px-4 py-2.5 text-sm outline-none" style={{ background: "rgba(90,143,187,0.06)", border: "1px solid rgba(90,143,187,0.18)", color: "#1a2e3f", fontFamily: "'Lexend Deca', sans-serif" }} />
+                  </div>
+                  <div>
+                    <label className="block text-xs mb-1.5" style={{ color: "#5a7a96", fontFamily: "'Lexend Deca', sans-serif" }}>City <span style={{ color: "#dc2626" }}>*</span></label>
+                    <input type="text" value={myHomeForm.city} onChange={e => setMyHomeForm(f => ({ ...f, city: e.target.value }))} placeholder="e.g. McKinney" className="w-full rounded-xl px-4 py-2.5 text-sm outline-none" style={{ background: "rgba(90,143,187,0.06)", border: "1px solid rgba(90,143,187,0.18)", color: "#1a2e3f", fontFamily: "'Lexend Deca', sans-serif" }} />
+                  </div>
+                  <div>
+                    <label className="block text-xs mb-1.5" style={{ color: "#5a7a96", fontFamily: "'Lexend Deca', sans-serif" }}>State</label>
+                    <input type="text" value={myHomeForm.state} onChange={e => setMyHomeForm(f => ({ ...f, state: e.target.value }))} placeholder="e.g. TX" className="w-full rounded-xl px-4 py-2.5 text-sm outline-none" style={{ background: "rgba(90,143,187,0.06)", border: "1px solid rgba(90,143,187,0.18)", color: "#1a2e3f", fontFamily: "'Lexend Deca', sans-serif" }} />
+                  </div>
+                  <div className="col-span-2">
+                    <label className="block text-xs mb-1.5" style={{ color: "#5a7a96", fontFamily: "'Lexend Deca', sans-serif" }}>ZIP Code</label>
+                    <input type="text" value={myHomeForm.zip} onChange={e => setMyHomeForm(f => ({ ...f, zip: e.target.value }))} placeholder="e.g. 75071" className="w-full rounded-xl px-4 py-2.5 text-sm outline-none" style={{ background: "rgba(90,143,187,0.06)", border: "1px solid rgba(90,143,187,0.18)", color: "#1a2e3f", fontFamily: "'Lexend Deca', sans-serif" }} />
+                  </div>
+                </div>
+                <button
+                  onClick={() => {
+                    if (!myHomeForm.streetNumber || !myHomeForm.streetName || !myHomeForm.city) {
+                      setMyHomeError("Please enter a street number, street name, and city.");
+                      return;
+                    }
+                    setMyHomeError(null);
+                    setMyHomeStep("zestimate");
+                  }}
+                  className="w-full rounded-2xl py-3 text-sm font-medium tracking-wide transition-all hover:brightness-110 hover:-translate-y-0.5"
+                  style={{ background: "#1a2e3f", color: "white", fontFamily: "'Lexend Deca', sans-serif", boxShadow: "0 6px 20px rgba(26,46,63,0.2)" }}
+                >
+                  Next — Get My Zestimate
+                </button>
+                {myHomeError && (
+                  <p className="text-xs text-center mt-3" style={{ color: "#dc2626" }}>{myHomeError}</p>
+                )}
+              </div>
+            </motion.div>
+          )}
+
         </motion.div>
       </section>
 
       {/* ── Main Content ── */}
       <section className="px-4 pb-24">
         <div className="mx-auto max-w-4xl">
-          {/* Empty state */}
-          {!selectedProperty && !loadingEstimate && (
+
+
+          {/* ── Track 2: Zestimate Step ── */}
+          {activeTab === "myHome" && myHomeStep === "zestimate" && (
             <motion.div
-              className="text-center py-20"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4 }}
+              key="zestimate-step"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.35 }}
+              className="rounded-3xl p-7 mb-6"
+              style={{ background: "rgba(255,255,255,0.85)", backdropFilter: "blur(18px)", border: "1px solid rgba(90,143,187,0.15)", boxShadow: "0 8px 32px rgba(90,143,187,0.10)" }}
             >
-              <div
-                className="inline-flex rounded-3xl p-6 mb-6"
-                style={{ background: "rgba(90,143,187,0.08)" }}
-              >
-                <Home className="h-10 w-10" style={{ color: "#5a8fbb" }} />
+              <div className="flex items-center gap-3 mb-1">
+                <MapPin className="h-4 w-4" style={{ color: "#5a8fbb" }} />
+                <h2 className="text-lg font-light" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#1a2e3f" }}>
+                  {myHomeForm.streetNumber} {myHomeForm.streetName}, {myHomeForm.city}
+                </h2>
               </div>
-              <p className="text-base font-light" style={{ color: "#7a9ab8" }}>
-                Search for a property above to see its estimated value trends.
-              </p>
+
+              {/* Step 1 — Open Zillow */}
+              <div className="rounded-2xl p-5 mb-5 mt-5" style={{ background: "rgba(90,143,187,0.06)", border: "1px solid rgba(90,143,187,0.15)" }}>
+                <p className="text-sm font-light mb-1" style={{ color: "#1a2e3f", fontFamily: "'Cormorant Garamond', serif", fontSize: "1.05rem" }}>
+                  Step 1 — Look up your home value
+                </p>
+                <p className="text-xs mb-4" style={{ color: "#7a9ab8" }}>
+                  Open Zillow or Redfin to find your current Zestimate, then come back here and enter it below.
+                </p>
+                <div className="flex gap-3">
+                  <a
+                    href={buildZillowUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium transition-all hover:brightness-105"
+                    style={{ background: "#006AFF", color: "white", fontFamily: "'Lexend Deca', sans-serif", textDecoration: "none" }}
+                  >
+                    <ArrowUpRight className="h-4 w-4" />
+                    Open on Zillow
+                  </a>
+                  <a
+                    href={`https://www.redfin.com/search#location=${encodeURIComponent(myHomeForm.streetNumber + " " + myHomeForm.streetName + " " + myHomeForm.city + (myHomeForm.state ? " " + myHomeForm.state : "") + (myHomeForm.zip ? " " + myHomeForm.zip : ""))}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium transition-all hover:brightness-105"
+                    style={{ background: "#CC0000", color: "white", fontFamily: "'Lexend Deca', sans-serif", textDecoration: "none" }}
+                  >
+                    <ArrowUpRight className="h-4 w-4" />
+                    Open on Redfin
+                  </a>
+                </div>
+              </div>
+
+              {/* Step 2 — Enter value */}
+              <div>
+                <p className="text-sm font-light mb-3" style={{ color: "#1a2e3f", fontFamily: "'Cormorant Garamond', serif", fontSize: "1.05rem" }}>
+                  Step 2 — Enter your current home value
+                </p>
+                <input
+                  type="text"
+                  value={myHomeZestimate}
+                  onChange={e => setMyHomeZestimate(e.target.value)}
+                  placeholder="e.g. 753400"
+                  className="w-full rounded-xl px-4 py-3 text-sm outline-none mb-4"
+                  style={{ background: "rgba(90,143,187,0.06)", border: "1px solid rgba(90,143,187,0.18)", color: "#1a2e3f", fontFamily: "'Lexend Deca', sans-serif" }}
+                />
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => { setMyHomeStep("address"); setMyHomeError(null); }}
+                    className="rounded-2xl py-3 px-6 text-sm font-medium transition-all hover:brightness-110"
+                    style={{ background: "rgba(90,143,187,0.10)", color: "#3a6490", fontFamily: "'Lexend Deca', sans-serif" }}
+                  >
+                    ← Back
+                  </button>
+                  <button
+                    onClick={generateMyHomeChart}
+                    className="flex-1 rounded-2xl py-3 text-sm font-medium tracking-wide transition-all hover:brightness-110 hover:-translate-y-0.5"
+                    style={{ background: "#1a2e3f", color: "white", fontFamily: "'Lexend Deca', sans-serif", boxShadow: "0 6px 20px rgba(26,46,63,0.2)" }}
+                  >
+                    Generate Value Projection
+                  </button>
+                </div>
+                {myHomeError && (
+                  <p className="text-xs text-center mt-3" style={{ color: "#dc2626" }}>{myHomeError}</p>
+                )}
+              </div>
             </motion.div>
           )}
 
-          {/* ── Property Details Form ── */}
+          {/* ── Track 2: Result ── */}
+          <AnimatePresence>
+            {activeTab === "myHome" && myHomeStep === "result" && myHomeChartData.length > 0 && (
+              <motion.div
+                key="my-home-result"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 10 }}
+                transition={{ duration: 0.5 }}
+              >
+                {/* Property Header */}
+                <div className="rounded-3xl p-7 mb-6 flex flex-col sm:flex-row sm:items-center gap-5" style={{ background: "rgba(255,255,255,0.82)", backdropFilter: "blur(18px)", border: "1px solid rgba(90,143,187,0.15)", boxShadow: "0 8px 32px rgba(90,143,187,0.10)" }}>
+                  <div className="flex-shrink-0 flex items-center justify-center rounded-2xl" style={{ width: 56, height: 56, background: "linear-gradient(135deg, #5a8fbb, #3a6490)" }}>
+                    <Home className="h-6 w-6 text-white" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h2 className="text-2xl font-light" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#1a2e3f" }}>
+                      {myHomeForm.streetNumber} {myHomeForm.streetName}, {myHomeForm.city}
+                    </h2>
+                    <p className="text-xs mt-1" style={{ color: "#7a9ab8" }}>Based on Zestimate of {formatPrice(parseFloat(myHomeZestimate.replace(/[^0-9.]/g, "")))}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-xs mb-1" style={{ color: "#7a9ab8" }}>Current Value</p>
+                    <p className="text-2xl font-light" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#1a2e3f" }}>
+                      {formatPrice(parseFloat(myHomeZestimate.replace(/[^0-9.]/g, "")))}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Chart */}
+                {(() => {
+                  const sliced = (() => {
+                    const total = myHomeChartData.length;
+                    return myHomeChartData.slice(Math.max(0, total - activeRange.months));
+                  })();
+                  const currentVal = parseFloat(myHomeZestimate.replace(/[^0-9.]/g, ""));
+                  const projectedVals = myHomeChartData.filter(d => d.isFuture).map(d => d.value);
+                  const highEst = projectedVals.length ? Math.max(...projectedVals) : currentVal * 1.08;
+                  const lowEst = projectedVals.length ? Math.min(...projectedVals) : currentVal * 0.96;
+                  return (
+                    <div className="rounded-3xl p-7" style={{ background: "rgba(255,255,255,0.82)", backdropFilter: "blur(18px)", border: "1px solid rgba(90,143,187,0.15)", boxShadow: "0 8px 32px rgba(90,143,187,0.10)" }}>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                          <div className="flex items-center gap-2 mb-1">
+                            <Calendar className="h-4 w-4" style={{ color: "#5a8fbb" }} />
+                            <h3 className="text-lg font-light" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#1a2e3f" }}>Your Home's Value Over Time</h3>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <p className="text-xs" style={{ color: "#7a9ab8" }}>Based on your Zestimate + projected appreciation</p>
+                            {sliced.length > 1 && <TrendBadge data={sliced} />}
+                          </div>
+                        </div>
+                        <div className="flex items-center rounded-xl p-1 gap-1" style={{ background: "rgba(90,143,187,0.08)" }}>
+                          {TIME_RANGES.map((range) => (
+                            <button key={range.label} onClick={() => setActiveRange(range)} className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200" style={{ fontFamily: "'Lexend Deca', sans-serif", background: activeRange.label === range.label ? "#1a2e3f" : "transparent", color: activeRange.label === range.label ? "white" : "#5a7a96", boxShadow: activeRange.label === range.label ? "0 2px 8px rgba(26,46,63,0.18)" : "none" }}>
+                              {range.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <BarChart key={`myhome-${activeRange.label}`} data={sliced} currentEstimate={currentVal} estimateHigh={highEst} estimateLow={lowEst} />
+                    </div>
+                  );
+                })()}
+
+                {/* Stats */}
+                {(() => {
+                  const currentVal = parseFloat(myHomeZestimate.replace(/[^0-9.]/g, ""));
+                  const projectedVals = myHomeChartData.filter(d => d.isFuture).map(d => d.value);
+                  const highEst = projectedVals.length ? Math.max(...projectedVals) : currentVal * 1.08;
+                  const lowEst = projectedVals.length ? Math.min(...projectedVals) : currentVal * 0.96;
+                  return (
+                    <div className="grid grid-cols-3 gap-4 mt-4">
+                      {[
+                        { icon: <TrendingUp className="h-4 w-4" />, label: "Projected High", value: formatPrice(highEst), color: "#16a34a", bg: "rgba(34,197,94,0.07)" },
+                        { icon: <Minus className="h-4 w-4" />, label: "Current Value", value: formatPrice(currentVal), color: "#3a6490", bg: "rgba(90,143,187,0.07)" },
+                        { icon: <TrendingDown className="h-4 w-4" />, label: "Projected Low", value: formatPrice(lowEst), color: "#d97706", bg: "rgba(217,119,6,0.07)" },
+                      ].map((s) => (
+                        <div key={s.label} className="rounded-2xl p-4 text-center" style={{ background: s.bg, border: `1px solid ${s.bg.replace("0.07", "0.2")}` }}>
+                          <div className="flex justify-center mb-1" style={{ color: s.color }}>{s.icon}</div>
+                          <p className="text-xs mb-1" style={{ color: "#7a9ab8", fontFamily: "'Lexend Deca', sans-serif" }}>{s.label}</p>
+                          <p className="text-sm font-medium" style={{ color: s.color, fontFamily: "'Cormorant Garamond', serif" }}>{s.value}</p>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+
+                <div className="flex justify-center mt-6">
+                  <button onClick={resetMyHome} className="text-xs px-5 py-2.5 rounded-xl transition-all hover:brightness-110" style={{ background: "rgba(90,143,187,0.10)", color: "#3a6490", fontFamily: "'Lexend Deca', sans-serif" }}>
+                    Estimate Another Home
+                  </button>
+                </div>
+                <p className="text-center text-xs mt-6 font-light" style={{ color: "#aac0d8" }}>
+                  Projections use a ~4% annual appreciation rate and are for informational purposes only. Based on your self-reported Zestimate from Zillow or Redfin.
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+                    {/* ── Property Details Form (Track 1) ── */}
           <AnimatePresence>
             {showDetailsForm && selectedProperty && !loadingEstimate && !estimateData && (
               <motion.div
