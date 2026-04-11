@@ -1,6 +1,117 @@
 import { Outlet, Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { useState } from "react";
 import { TrendingUp, PiggyBank, LogIn, Map as MapIcon } from "lucide-react";
 import dwlloLogo from "../assets/dwllo-logo.png";
+
+/* ─── HamburgerNav ─── */
+function HamburgerNav({ dwlloLogo }: { dwlloLogo: string }) {
+  const [open, setOpen] = useState(false);
+
+  const navLinks = [
+    { label: "Properties", to: "/dashboard" },
+    { label: "Risk Analysis", to: "/risk-analysis" },
+    { label: "RoundUp Buddy", to: "/roundup" },
+    { label: "Savings Tracker", to: "/savings" },
+    { label: "Property Value", to: "/property-evaluation" },
+    { label: "Log In", to: "/login" },
+    { label: "Get Started", to: "/fpq" },
+  ];
+
+  return (
+    <>
+      {/* Slim top bar — only hamburger + logo */}
+      <nav
+        className="fixed top-0 left-0 right-0 z-50 flex items-center px-6 py-4"
+        style={{
+          background: "rgba(37, 150, 190, 0)",
+          backdropFilter: "blur(20px)",
+        }}
+      >
+        {/* Hamburger button */}
+        <button
+          onClick={() => setOpen((v) => !v)}
+          className="flex flex-col justify-center gap-[5px] p-1 mr-5 focus:outline-none"
+          aria-label="Toggle menu"
+        >
+          <motion.span
+            className="block h-[2px] w-6 rounded-full"
+            style={{ background: "#1a2e3f" }}
+            animate={open ? { rotate: 45, y: 7 } : { rotate: 0, y: 0 }}
+            transition={{ duration: 0.25 }}
+          />
+          <motion.span
+            className="block h-[2px] w-6 rounded-full"
+            style={{ background: "#1a2e3f" }}
+            animate={open ? { opacity: 0 } : { opacity: 1 }}
+            transition={{ duration: 0.2 }}
+          />
+          <motion.span
+            className="block h-[2px] w-6 rounded-full"
+            style={{ background: "#1a2e3f" }}
+            animate={open ? { rotate: -45, y: -7 } : { rotate: 0, y: 0 }}
+            transition={{ duration: 0.25 }}
+          />
+        </button>
+
+        {/* Logo */}
+        <Link to="/">
+          <img
+            src={dwlloLogo}
+            alt="dwllo"
+            className="h-12 select-none"
+            style={{ filter: "brightness(0) saturate(100%) invert(15%) sepia(65%) saturate(1500%) hue-rotate(190deg)" }}
+          />
+        </Link>
+      </nav>
+
+      {/* Slide-out drawer */}
+      <motion.div
+        className="fixed top-0 left-0 z-40 h-full w-72 shadow-2xl flex flex-col pt-24 pb-10 px-8"
+        style={{ background: "rgba(240,247,253,0.97)", backdropFilter: "blur(24px)" }}
+        initial={{ x: "-100%" }}
+        animate={{ x: open ? 0 : "-100%" }}
+        transition={{ type: "spring", stiffness: 320, damping: 34 }}
+      >
+        <p className="text-xs tracking-[0.28em] uppercase mb-8" style={{ color: "#7a9ab8" }}>Menu</p>
+        <ul className="space-y-1 flex-1">
+          {navLinks.map(({ label, to }, i) => (
+            <motion.li key={label}
+              initial={{ opacity: 0, x: -16 }}
+              animate={open ? { opacity: 1, x: 0 } : { opacity: 0, x: -16 }}
+              transition={{ delay: open ? 0.06 * i + 0.1 : 0, duration: 0.3 }}
+            >
+              <Link
+                to={to}
+                onClick={() => setOpen(false)}
+                className="block py-3 text-base font-light transition-all hover:translate-x-1"
+                style={{
+                  color: "#1a2e3f",
+                  borderBottom: "1px solid rgba(90,143,187,0.10)",
+                }}
+              >
+                {label}
+              </Link>
+            </motion.li>
+          ))}
+        </ul>
+        <p className="text-xs font-light" style={{ color: "#7a9ab8" }}>© 2026 dwllo</p>
+      </motion.div>
+
+      {/* Backdrop */}
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-30"
+          style={{ background: "rgba(26,46,63,0.25)" }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}
 
 export function Root() {
   const location = useLocation();
@@ -10,94 +121,11 @@ export function Root() {
   const hideChrome = isLandingPage || isFPQ;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {!hideChrome && (
-        <header style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 50,
-          background: "rgba(255,255,255,0.55)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
-          borderBottom: "1px solid rgba(200,220,240,0.5)",
-          boxShadow: "0 2px 24px rgba(30,70,120,0.07)",
-        }}>
-          <div style={{
-            maxWidth: "1200px",
-            margin: "0 auto",
-            padding: "0 1.5rem",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            height: "64px",
-          }}>
-            <img
-              src={dwlloLogo}
-              alt="dwllo"
-              onClick={() => navigate("/")}
-              style={{
-                height: "36px",
-                filter: "brightness(0) saturate(100%) invert(14%) sepia(30%) saturate(800%) hue-rotate(185deg)",
-                cursor: "pointer",
-                opacity: 0.9,
-              }}
-            />
-            <nav style={{ display: "flex", alignItems: "center", gap: "0.2rem" }}>
-              {[
-                { to: "/dashboard", icon: <MapIcon size={15} />, label: "Properties" },
-                { to: "/risk-analysis", icon: <TrendingUp size={15} />, label: "Risk Analysis" },
-                { to: "/savings", icon: <PiggyBank size={15} />, label: "Savings Tracker" },
-              ].map(({ to, icon, label }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  style={({ isActive }) => ({
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.4rem",
-                    padding: "0.45rem 0.9rem",
-                    borderRadius: "8px",
-                    fontSize: "0.85rem",
-                    fontWeight: 400,
-                    letterSpacing: "0.02em",
-                    textDecoration: "none",
-                    transition: "all 0.15s",
-                    color: isActive ? "#1a3a5c" : "#4a6a88",
-                    background: isActive ? "rgba(90,143,187,0.12)" : "transparent",
-                    border: isActive ? "1px solid rgba(90,143,187,0.2)" : "1px solid transparent",
-                  })}
-                >
-                  {icon}{label}
-                </NavLink>
-              ))}
-              <div style={{ width: "1px", height: "20px", background: "rgba(100,150,200,0.25)", margin: "0 0.5rem" }} />
-              <Link
-                to="/login"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.4rem",
-                  padding: "0.45rem 1rem",
-                  borderRadius: "8px",
-                  fontSize: "0.85rem",
-                  fontWeight: 400,
-                  color: "#1a3a5c",
-                  textDecoration: "none",
-                  background: "rgba(90,143,187,0.1)",
-                  border: "1px solid rgba(90,143,187,0.2)",
-                  transition: "all 0.15s",
-                }}
-                onMouseEnter={e => (e.currentTarget.style.background = "rgba(90,143,187,0.18)")}
-                onMouseLeave={e => (e.currentTarget.style.background = "rgba(90,143,187,0.1)")}
-              >
-                <LogIn size={14} /> Log In
-              </Link>
-            </nav>
-          </div>
-        </header>
-      )}
+    <div className="min-h-screen bg-transparent">
+      {/* ── NAV ── */}
+      {!hideChrome && <HamburgerNav dwlloLogo={dwlloLogo} />}
 
-      <main className="relative z-10">
+      <main className="relative z-10" style={!hideChrome ? { paddingTop: "64px" } : {}}>
         <Outlet />
       </main>
 

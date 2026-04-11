@@ -204,9 +204,16 @@ def simulate_roundup():
 
 @app.route("/roundup/transfer", methods=["POST"])
 def transfer_roundups():
-    """Mark all pending round-ups as transferred (Sandbox simulation)"""
+    """Mark pending round-ups as transferred. Optionally filter by categories."""
     try:
-        pending = Transaction.query.filter_by(status="pending").all()
+        data = request.get_json() or {}
+        categories = data.get("categories")  # list or None (None = transfer all)
+
+        query = Transaction.query.filter_by(status="pending")
+        if categories:
+            query = query.filter(Transaction.category.in_(categories))
+
+        pending = query.all()
         total = sum(t.roundup for t in pending)
 
         for t in pending:
