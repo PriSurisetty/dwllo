@@ -1,23 +1,16 @@
-import { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { useMemo } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { properties } from "../data/properties";
 import { mockUserProfile } from "../data/userProfile";
 import { PropertyCard } from "../components/PropertyCard";
-import { FinancialProfileQuiz } from "../pages/FinancialProfileQuiz";
 import { UserCircle, CheckCircle, Edit, TrendingUp, Home as HomeIcon, DollarSign } from "lucide-react";
 import { Button } from "../components/ui/button";
 
 export function Home() {
-  const [hasCompletedQuiz, setHasCompletedQuiz] = useState(true);
-  const [userProfile] = useState(mockUserProfile);
-
-  const handleQuizComplete = (data: any) => {
-    console.log("Quiz completed with data:", data);
-    setHasCompletedQuiz(true);
-  };
+  const navigate = useNavigate();
+  const userProfile = mockUserProfile;
 
   const recommendedProperties = useMemo(() => {
-    if (!hasCompletedQuiz) return [];
     return properties
       .filter((property) => {
         if (property.city !== userProfile.preferredLocation) return false;
@@ -33,21 +26,7 @@ export function Home() {
         const bDiff = Math.abs(b.price - (userProfile.recommendedBudget || 0));
         return aDiff - bDiff;
       });
-  }, [hasCompletedQuiz, userProfile]);
-
-  if (!hasCompletedQuiz) {
-    return (
-      <div className="min-h-[calc(100vh-200px)] py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto text-center mb-12">
-          <h1 className="text-4xl mb-4 text-gray-900">Find Your Perfect Home</h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Take our financial profile quiz and we'll match you with properties that fit your budget and lifestyle
-          </p>
-        </div>
-        <FinancialProfileQuiz onComplete={handleQuizComplete} />
-      </div>
-    );
-  }
+  }, [userProfile]);
 
   const dtiRatio = userProfile.debtToIncomeRatio || 0;
   const downPaymentPercent = (userProfile.downPaymentSaved / (userProfile.recommendedBudget || 1)) * 100;
@@ -78,7 +57,7 @@ export function Home() {
             </div>
 
             <button
-              onClick={() => setHasCompletedQuiz(false)}
+              onClick={() => navigate("/fpq")}
               className="flex items-center gap-2 text-sm font-medium text-white px-4 py-2 rounded-xl transition-all"
               style={{ background: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.2)" }}
               onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.25)")}
@@ -198,7 +177,7 @@ export function Home() {
           <p className="text-gray-500 text-lg mb-2">No matching properties found.</p>
           <p className="text-gray-400 mb-6 text-sm">Try adjusting your preferences or location.</p>
           <button
-            onClick={() => setHasCompletedQuiz(false)}
+            onClick={() => navigate("/fpq")}
             className="px-6 py-2.5 rounded-xl text-white text-sm font-medium transition-opacity hover:opacity-90"
             style={{ background: "linear-gradient(135deg, #1a6ef5, #1557cc)" }}
           >
