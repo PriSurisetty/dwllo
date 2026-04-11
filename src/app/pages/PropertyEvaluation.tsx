@@ -83,8 +83,8 @@ function Toolbar() {
   const navLinks = [
     { label: "Properties", to: "/dashboard" },
     { label: "Risk Analysis", to: "/risk-analysis" },
+    { label: "RoundUp Buddy", to: "/roundup" },
     { label: "Savings Tracker", to: "/savings" },
-    { label: "Property Value", to: "/property-evaluation" },
     { label: "Log In", to: "/login" },
     { label: "Get Started", to: "/fpq" },
   ];

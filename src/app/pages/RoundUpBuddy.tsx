@@ -1,24 +1,15 @@
 import { useState, useEffect, CSSProperties } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Switch } from "../components/ui/switch";
 import { Checkbox } from "../components/ui/checkbox";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "../components/ui/select";
 import { 
-  Plus, 
-  Settings2, 
-  History, 
-  Facebook, 
-  Twitter, 
-  Instagram, 
-  Linkedin 
+  Plus, Settings2, History, Facebook, Twitter, Instagram, Linkedin, Menu, X,
 } from "lucide-react";
 import dwlloLogo from "../assets/dwllo-logo.png";
 
@@ -43,6 +34,8 @@ const LS_MODE_KEY = "roundup_transfer_mode";
 const LS_CATS_KEY = "roundup_auto_categories";
 
 export function RoundUpBuddy() {
+  const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [history, setHistory] = useState<RoundUpHistory | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [simulateAmount, setSimulateAmount] = useState("");
@@ -216,7 +209,38 @@ export function RoundUpBuddy() {
   };
 
   return (
-    <div style={pageStyle}>
+    <>
+      <style>{`
+        .dw-toolbar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 0.6rem; background: rgba(30,60,100,0.55); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.2); box-shadow: 0 2px 24px rgba(10,30,70,0.25); }
+        .dw-toolbar-logo { height: 105px; filter: brightness(0) invert(1); opacity: 1; cursor: pointer; object-fit: contain; margin-top: 8px; }
+        .dw-menu-btn { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); border-radius: 10px; color: white; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(8px); transition: background 0.2s; }
+        .dw-menu-btn:hover { background: rgba(255,255,255,0.28); }
+        .dw-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 260px; background: rgba(10,22,35,0.92); backdrop-filter: blur(24px); z-index: 200; padding: 2rem 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; transform: translateX(100%); transition: transform 0.32s cubic-bezier(0.22,1,0.36,1); }
+        .dw-drawer.open { transform: translateX(0); }
+        .dw-drawer a { color: rgba(255,255,255,0.75); text-decoration: none; font-size: 0.95rem; font-weight: 300; letter-spacing: 0.05em; transition: color 0.15s; }
+        .dw-drawer a:hover { color: white; }
+        .dw-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 150; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+        .dw-overlay.open { opacity: 1; pointer-events: all; }
+      `}</style>
+
+      <div className={`dw-overlay${menuOpen ? " open" : ""}`} onClick={() => setMenuOpen(false)} />
+      <div className={`dw-drawer${menuOpen ? " open" : ""}`}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
+          <img src={dwlloLogo} alt="dwllo" className="dw-toolbar-logo" />
+          <button onClick={() => setMenuOpen(false)} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.6)", cursor: "pointer" }}><X size={20} /></button>
+        </div>
+        <a href="/dashboard">Properties</a>
+        <a href="/risk-analysis">Risk Analysis</a>
+        <a href="/savings">Savings Tracker</a>
+        <a href="/property-evaluation">Property Value</a>
+        <a href="/login">Log In</a>
+      </div>
+      <nav className="dw-toolbar">
+        <img src={dwlloLogo} alt="dwllo" className="dw-toolbar-logo" onClick={() => navigate("/")} />
+        <button className="dw-menu-btn" onClick={() => setMenuOpen(true)}><Menu size={18} /></button>
+      </nav>
+
+    <div style={{ ...pageStyle, paddingTop: "80px" }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12">
         
         <div style={{ marginBottom: "4rem" }}>
@@ -394,5 +418,6 @@ export function RoundUpBuddy() {
         </div>
       </footer>
     </div>
+    </>
   );
 }
