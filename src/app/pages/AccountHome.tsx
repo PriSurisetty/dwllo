@@ -7,42 +7,6 @@ import { FinancialProfileQuiz } from "../pages/FinancialProfileQuiz";
 import { UserCircle, CheckCircle, Edit, TrendingUp, Home as HomeIcon, DollarSign } from "lucide-react";
 import { Button } from "../components/ui/button";
 
-// Paw print SVG accent used throughout (from Figma branding)
-function PawPrint({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 40 40"
-      fill="currentColor"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <ellipse cx="12" cy="8" rx="4" ry="5" />
-      <ellipse cx="28" cy="8" rx="4" ry="5" />
-      <ellipse cx="6" cy="18" rx="3.5" ry="4.5" />
-      <ellipse cx="34" cy="18" rx="3.5" ry="4.5" />
-      <path d="M20 14c-7 0-13 5-11 13 1 4 5 8 11 8s10-4 11-8c2-8-4-13-11-13z" />
-    </svg>
-  );
-}
-
-// Organic blob shape (mirrors the Figma blob accents)
-function Blob({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
-  return (
-    <svg
-      className={className}
-      style={style}
-      viewBox="0 0 200 200"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M47.5,-61.2C59.9,-51.5,67.2,-35.2,70.3,-18.3C73.4,-1.4,72.3,16.1,64.5,29.9C56.7,43.7,42.2,53.8,26.5,60.1C10.8,66.4,-6.1,68.9,-22.4,64.7C-38.7,60.5,-54.4,49.6,-63.5,34.6C-72.6,19.6,-75.1,0.5,-70.3,-16C-65.5,-32.5,-53.4,-46.4,-39.4,-55.8C-25.4,-65.2,-9.5,-70.1,5.6,-67C20.7,-63.9,35.1,-70.9,47.5,-61.2Z"
-        transform="translate(100 100)"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
-
 export function Home() {
   const [hasCompletedQuiz, setHasCompletedQuiz] = useState(true);
   const [userProfile] = useState(mockUserProfile);
@@ -96,10 +60,6 @@ export function Home() {
         className="relative rounded-2xl overflow-hidden mb-10 text-white"
         style={{ background: "linear-gradient(135deg, #1a6ef5 0%, #1557cc 60%, #0f3f99 100%)" }}
       >
-        <Blob className="absolute -top-16 -right-16 w-56 h-56 text-white opacity-[0.07] pointer-events-none" />
-        <Blob className="absolute -bottom-20 -left-20 w-64 h-64 text-white opacity-[0.05] pointer-events-none" />
-        <PawPrint className="absolute top-6 right-36 w-6 h-6 text-white opacity-10 pointer-events-none" />
-        <PawPrint className="absolute bottom-8 right-16 w-5 h-5 text-white opacity-10 pointer-events-none" />
 
         <div className="relative z-10 p-6 md:p-8">
           {/* Header row */}
@@ -200,7 +160,6 @@ export function Home() {
       <div className="flex items-end justify-between mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <PawPrint className="w-5 h-5" style={{ color: "#f59e0b" }} />
             <span className="text-sm font-medium uppercase tracking-widest" style={{ color: "#f59e0b" }}>
               Matched for You
             </span>
@@ -236,7 +195,6 @@ export function Home() {
         </div>
       ) : (
         <div className="text-center py-16 bg-white rounded-2xl border border-gray-100 shadow-sm">
-          <PawPrint className="w-12 h-12 mx-auto mb-4 text-gray-300" />
           <p className="text-gray-500 text-lg mb-2">No matching properties found.</p>
           <p className="text-gray-400 mb-6 text-sm">Try adjusting your preferences or location.</p>
           <button
@@ -255,13 +213,9 @@ export function Home() {
           className="mt-10 rounded-2xl p-6 relative overflow-hidden"
           style={{ background: "#f0f6ff", border: "1px solid #dbeafe" }}
         >
-          <Blob
-            className="absolute -bottom-10 -right-10 w-40 h-40 pointer-events-none"
-            style={{ color: "#fef3c7" }}
-          />
+         
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-4">
-              <PawPrint className="w-5 h-5" style={{ color: "#1a6ef5" }} />
               <h3 className="text-lg font-semibold text-gray-800">Why we picked these</h3>
             </div>
             <ul className="space-y-2.5">
