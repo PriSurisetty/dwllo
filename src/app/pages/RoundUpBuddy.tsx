@@ -16,12 +16,35 @@ interface RoundUpHistory {
   total_pending: number;
 }
 
+const CATEGORIES = ["Shopping", "Food and Drink", "Travel", "Gas", "Healthcare", "Entertainment"];
+const LS_MODE_KEY = "roundup_transfer_mode";
+const LS_CATS_KEY = "roundup_auto_categories";
+
 export function RoundUpBuddy() {
   const [history, setHistory] = useState<RoundUpHistory | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [simulateAmount, setSimulateAmount] = useState("");
   const [simulateName, setSimulateName] = useState("");
   const [simulateCategory, setSimulateCategory] = useState("Shopping");
+  const [transferMode, setTransferMode] = useState<"manual" | "auto">(
+    () => (localStorage.getItem(LS_MODE_KEY) as "manual" | "auto") ?? "manual"
+  );
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    () => {
+      const saved = localStorage.getItem(LS_CATS_KEY);
+      return saved ? JSON.parse(saved) : CATEGORIES;
+    }
+  );
+
+  // Persist settings to localStorage
+  useEffect(() => { localStorage.setItem(LS_MODE_KEY, transferMode); }, [transferMode]);
+  useEffect(() => { localStorage.setItem(LS_CATS_KEY, JSON.stringify(selectedCategories)); }, [selectedCategories]);
+
+  const toggleCategory = (cat: string) => {
+    setSelectedCategories((prev) =>
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
+    );
+  };
 
   // Fetch round-up history
   const fetchHistory = () => {
@@ -33,7 +56,7 @@ export function RoundUpBuddy() {
 
   useEffect(() => {
     fetchHistory();
-    const interval = setInterval(fetchHistory, 5000); // Poll every 5 seconds
+    const interval = setInterval(fetchHistory, 10000); // Poll every 10 seconds
     return () => clearInterval(interval);
   }, []);
 
@@ -53,6 +76,13 @@ export function RoundUpBuddy() {
       });
       setSimulateAmount("");
       setSimulateName("");
+      if (transferMode === "auto" && selectedCategories.includes(simulateCategory)) {
+        await fetch("http://127.0.0.1:5001/roundup/transfer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ categories: selectedCategories }),
+        });
+      }
       fetchHistory();
     } catch (error) {
       console.error("Simulate error:", error);
@@ -149,7 +179,133 @@ export function RoundUpBuddy() {
           </div>
         </div>
 
-        {/* Transfer Button */}
+        {/* Transfer Mode Toggle */}
+        <div style={{
+          background: "white",
+          borderRadius: "18px",
+          padding: "1.25rem 1.5rem",
+          boxShadow: "0 4px 14px rgba(15,23,42,0.06)",
+          border: "1px solid #eef2f7",
+          marginBottom: "1.5rem",
+        }}>
+          <p style={{ fontWeight: 700, color: "#111827", marginBottom: "0.25rem" }}>Transfer Mode</p>
+          <p style={{ color: "#6b7280", fontSize: "0.85rem", marginBottom: "1rem" }}>
+            Choose how round-ups are moved to your savings.
+          </p>
+          <div style={{ display: "flex", gap: "0.75rem" }}>
+            {(["manual", "auto"] as const).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setTransferMode(mode)}
+                style={{
+                  flex: 1,
+                  padding: "0.75rem",
+                  borderRadius: "12px",
+                  border: `2px solid ${transferMode === mode ? "#7c3aed" : "#e5e7eb"}`,
+                  background: transferMode === mode ? "#f5f0ff" : "white",
+                  color: transferMode === mode ? "#7c3aed" : "#6b7280",
+                  fontWeight: 700,
+                  fontSize: "0.9rem",
+                  cursor: "pointer",
+                  transition: "all 0.15s ease",
+                }}
+              >
+                {mode === "manual" ? "Manual" : "Automatic"}
+                <p style={{ fontSize: "0.75rem", fontWeight: 400, marginTop: "0.25rem", color: transferMode === mode ? "#9d6fe8" : "#9ca3af" }}>
+                  {mode === "manual" ? "You control when to transfer" : "Transfers after each transaction"}
+                </p>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Transfer Button — only shown in manual mode */}
+        {/* Category Auto-Transfer Settings — only shown in auto mode */}
+        {transferMode === "auto" && (
+          <div style={{
+            background: "white",
+            borderRadius: "18px",
+            padding: "1.25rem 1.5rem",
+            boxShadow: "0 4px 14px rgba(15,23,42,0.06)",
+            border: "1px solid #eef2f7",
+            marginBottom: "1.5rem",
+          }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.25rem" }}>
+              <p style={{ fontWeight: 700, color: "#111827" }}>Auto-Transfer Categories</p>
+              <button
+                onClick={() =>
+                  setSelectedCategories(selectedCategories.length === CATEGORIES.length ? [] : CATEGORIES)
+                }
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "#1a6ef5",
+                  fontSize: "0.8rem",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  padding: 0,
+                }}
+              >
+                {selectedCategories.length === CATEGORIES.length ? "Deselect All" : "Select All"}
+              </button>
+            </div>
+            <p style={{ color: "#6b7280", fontSize: "0.85rem", marginBottom: "1rem" }}>
+              Round-ups from these categories will transfer automatically after each purchase.
+            </p>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.5rem" }}>
+              {CATEGORIES.map((cat) => {
+                const active = selectedCategories.includes(cat);
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => toggleCategory(cat)}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "0.5rem",
+                      padding: "0.6rem 0.85rem",
+                      borderRadius: "10px",
+                      border: `2px solid ${active ? "#7c3aed" : "#e5e7eb"}`,
+                      background: active ? "#f5f0ff" : "white",
+                      color: active ? "#7c3aed" : "#6b7280",
+                      fontWeight: 600,
+                      fontSize: "0.82rem",
+                      cursor: "pointer",
+                      textAlign: "left",
+                      transition: "all 0.15s ease",
+                    }}
+                  >
+                    <span style={{
+                      width: "16px",
+                      height: "16px",
+                      borderRadius: "4px",
+                      border: `2px solid ${active ? "#7c3aed" : "#d1d5db"}`,
+                      background: active ? "#7c3aed" : "white",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                    }}>
+                      {active && (
+                        <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                          <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                      )}
+                    </span>
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+            {selectedCategories.length === 0 && (
+              <p style={{ color: "#f59e0b", fontSize: "0.8rem", marginTop: "0.75rem", fontWeight: 600 }}>
+                No categories selected — no round-ups will auto-transfer.
+              </p>
+            )}
+          </div>
+        )}
+
+        {transferMode === "manual" && (
         <div style={{ marginBottom: "1.5rem" }}>
           <button
             onClick={handleTransfer}
@@ -170,6 +326,7 @@ export function RoundUpBuddy() {
             Transfer to Savings
           </button>
         </div>
+        )}
 
         {/* Simulate Transaction (Sandbox Testing) */}
         <div style={{
