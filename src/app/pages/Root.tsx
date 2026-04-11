@@ -118,7 +118,9 @@ export function Root() {
   const navigate = useNavigate();
   const isLandingPage = location.pathname === "/";
   const isFPQ = location.pathname === "/fpq";
-  const hideChrome = isLandingPage || isFPQ;
+  const isPropertyEvaluation = location.pathname === "/property-evaluation";
+  const isSavings = location.pathname === "/savings";
+  const hideChrome = isLandingPage || isFPQ || isPropertyEvaluation || isSavings;
 
   return (
     <div className="min-h-screen bg-transparent">
