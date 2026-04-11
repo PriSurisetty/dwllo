@@ -153,7 +153,7 @@ export function FinancialProfileQuiz() {
         if (step < TOTAL - 1) setStep((s) => s + 1);
         else {
           localStorage.setItem("fpqResponses", JSON.stringify(responses));
-          navigate("/property-search");
+          navigate("/dashboard");
         }
       } else {
         if (step > 0) setStep((s) => s - 1);
@@ -514,8 +514,8 @@ export function FinancialProfileQuiz() {
               <X size={20} />
             </button>
           </div>
-          <a href="/property-search">Properties</a>
-          <a href="/risk">Risk Analysis</a>
+          <a href="/dashboard">Properties</a>
+          <a href="/risk-analysis">Risk Analysis</a>
           <a href="/savings">Savings Tracker</a>
           <a href="/login">Log In</a>
         </div>
