@@ -120,7 +120,11 @@ export function Root() {
   const isFPQ = location.pathname === "/fpq";
   const isPropertyEvaluation = location.pathname === "/property-evaluation";
   const isSavings = location.pathname === "/savings";
-  const hideChrome = isLandingPage || isFPQ || isPropertyEvaluation || isSavings;
+  const isRiskAnalysis = location.pathname === "/risk-analysis";
+  const isRoundUp = location.pathname === "/roundup";
+  const isDashboard = location.pathname === "/dashboard";
+  const isPropertyDetail = location.pathname.startsWith("/property/");
+  const hideChrome = isLandingPage || isFPQ || isPropertyEvaluation || isSavings || isRiskAnalysis || isRoundUp || isDashboard || isPropertyDetail;
 
   return (
     <div className="min-h-screen bg-transparent">
