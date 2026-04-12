@@ -124,7 +124,8 @@ export function SavingsTracker() {
         </div>
         <a href="/dashboard">Properties</a>
         <a href="/risk-analysis">Risk Analysis</a>
-        <a href="/savings">Savings Tracker</a>
+        <a href="/roundup">RoundUp Buddy</a>
+        <a href="/property-evaluation">Property Value</a>
         <a href="/login">Log In</a>
       </div>
       <nav className="st-toolbar">
