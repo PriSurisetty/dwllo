@@ -1,32 +1,37 @@
-import { useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { properties } from "../data/properties";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { fetchListings } from "../../lib/repliers";
 import { mockUserProfile } from "../data/userProfile";
-import { PropertyCard } from "../components/PropertyCard";
 import { UserCircle, CheckCircle, Edit, TrendingUp, Home as HomeIcon, DollarSign } from "lucide-react";
-import { Button } from "../components/ui/button";
 
 export function Home() {
   const navigate = useNavigate();
   const userProfile = mockUserProfile;
 
-  const recommendedProperties = useMemo(() => {
-    return properties
-      .filter((property) => {
-        if (property.city !== userProfile.preferredLocation) return false;
-        if (userProfile.homeType !== "Any" && property.propertyType !== userProfile.homeType) return false;
-        if (userProfile.maxBudget && property.price > userProfile.maxBudget) return false;
-        if (userProfile.mustHaves.includes("Good schools") && property.schoolRating < 7) return false;
-        if (userProfile.mustHaves.includes("Low crime") && property.crimeRate !== "Low") return false;
-        if (userProfile.mustHaves.includes("3+ bedrooms") && property.bedrooms < 3) return false;
-        return true;
-      })
-      .sort((a, b) => {
-        const aDiff = Math.abs(a.price - (userProfile.recommendedBudget || 0));
-        const bDiff = Math.abs(b.price - (userProfile.recommendedBudget || 0));
-        return aDiff - bDiff;
-      });
-  }, [userProfile]);
+  const [listings, setListings] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [city, setCity] = useState(userProfile.preferredLocation || "Austin");
+
+  async function loadListings(searchCity: string) {
+    setLoading(true);
+    try {
+      const data = await fetchListings(searchCity);
+      setListings(data ?? []);
+    } catch (err) {
+      console.error(err);
+      setListings([]);
+    }
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadListings(city);
+  }, []);
+
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    loadListings(city);
+  }
 
   const dtiRatio = userProfile.debtToIncomeRatio || 0;
   const downPaymentPercent = (userProfile.downPaymentSaved / (userProfile.recommendedBudget || 1)) * 100;
@@ -135,6 +140,23 @@ export function Home() {
         </div>
       </div>
 
+      {/* SEARCH BAR */}
+      <form onSubmit={handleSearch} className="flex gap-3 mb-6">
+        <input
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
+          placeholder="Enter city"
+          className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+        />
+        <button
+          type="submit"
+          className="px-5 py-2.5 rounded-xl text-white text-sm font-medium"
+          style={{ background: "linear-gradient(135deg, #1a6ef5, #1557cc)" }}
+        >
+          Search
+        </button>
+      </form>
+
       {/* RECOMMENDATIONS HEADER */}
       <div className="flex items-end justify-between mb-6">
         <div>
@@ -145,37 +167,61 @@ export function Home() {
           </div>
           <h1 className="text-3xl font-semibold text-gray-900">Recommended Properties</h1>
           <p className="text-gray-500 mt-1">
-            {recommendedProperties.length} properties match your profile in{" "}
-            <span className="font-medium text-gray-700">{userProfile.preferredLocation}</span>
+            {loading ? "Loading…" : `${listings.length} properties found in `}
+            {!loading && <span className="font-medium text-gray-700">{city}</span>}
           </p>
         </div>
       </div>
 
       {/* PROPERTY GRID */}
-      {recommendedProperties.length > 0 ? (
+      {loading ? (
+        <div className="text-center py-16 text-gray-400">Loading properties…</div>
+      ) : listings.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {recommendedProperties.map((property, index) => (
-            <Link key={property.id} to={`/property/${property.id}`}>
-              <div className="relative group">
-                {index === 0 && (
-                  <div className="absolute -top-3 -right-3 z-10">
-                    <span
-                      className="text-white px-3 py-1 rounded-full text-xs font-semibold shadow-lg"
-                      style={{ background: "linear-gradient(135deg, #f59e0b, #f97316)" }}
-                    >
-                      🐾 Best Match
-                    </span>
-                  </div>
-                )}
-                <PropertyCard property={property} />
+          {listings.map((property: any, index: number) => (
+            <div
+              key={property.mlsNumber}
+              className="relative bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow"
+            >
+              {index === 0 && (
+                <div className="absolute top-3 right-3 z-10">
+                  <span
+                    className="text-white px-3 py-1 rounded-full text-xs font-semibold shadow-lg"
+                    style={{ background: "linear-gradient(135deg, #f59e0b, #f97316)" }}
+                  >
+                    Best Match
+                  </span>
+                </div>
+              )}
+              <img
+                src={`https://cdn.repliers.io/${property.images?.[0]}`}
+                alt="Property"
+                className="w-full object-cover"
+                style={{ height: "180px" }}
+              />
+              <div className="p-4">
+                <h3 className="font-semibold text-gray-900 text-sm mb-1">
+                  {property.address?.streetNumber} {property.address?.streetName}
+                </h3>
+                <p className="text-lg font-bold text-gray-900 mb-1">
+                  ${property.listPrice?.toLocaleString()}
+                </p>
+                <p className="text-sm text-gray-500">
+                  {property.details?.numBedrooms} bd &bull;{" "}
+                  {property.details?.numBathrooms} ba &bull;{" "}
+                  {property.details?.sqft?.toLocaleString()} sqft
+                </p>
+                <p className="text-xs text-gray-400 mt-1">
+                  {property.class} &bull; MLS: {property.mlsNumber}
+                </p>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       ) : (
         <div className="text-center py-16 bg-white rounded-2xl border border-gray-100 shadow-sm">
-          <p className="text-gray-500 text-lg mb-2">No matching properties found.</p>
-          <p className="text-gray-400 mb-6 text-sm">Try adjusting your preferences or location.</p>
+          <p className="text-gray-500 text-lg mb-2">No properties found.</p>
+          <p className="text-gray-400 mb-6 text-sm">Try searching a different city.</p>
           <button
             onClick={() => navigate("/fpq")}
             className="px-6 py-2.5 rounded-xl text-white text-sm font-medium transition-opacity hover:opacity-90"
@@ -187,12 +233,11 @@ export function Home() {
       )}
 
       {/* WHY THESE PROPERTIES */}
-      {recommendedProperties.length > 0 && (
+      {listings.length > 0 && !loading && (
         <div
           className="mt-10 rounded-2xl p-6 relative overflow-hidden"
           style={{ background: "#f0f6ff", border: "1px solid #dbeafe" }}
         >
-         
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-4">
               <h3 className="text-lg font-semibold text-gray-800">Why we picked these</h3>
@@ -200,7 +245,7 @@ export function Home() {
             <ul className="space-y-2.5">
               {[
                 `Prices within your budget of $${userProfile.recommendedBudget?.toLocaleString()}`,
-                `Located in your preferred area: ${userProfile.preferredLocation}`,
+                `Located in your preferred area: ${city}`,
                 `Match your must-haves: ${userProfile.mustHaves.join(", ")}`,
                 `Monthly payments ~$${((userProfile.recommendedBudget || 0) * 0.007).toFixed(0)} keeps your DTI healthy`,
               ].map((text) => (
