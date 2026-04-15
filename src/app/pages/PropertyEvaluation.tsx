@@ -318,52 +318,46 @@ function BarChart({
   );
 }
 
-/* ─── Build chart data from history + projections ─── */
+/* ─── Build chart data: current month + N months projected forward ─── */
 function buildChartData(
   history: EstimateHistory,
   currentEstimate: number,
   months: number
 ): { label: string; value: number; isFuture: boolean }[] {
-  // Parse and sort available history months
+  const now = new Date();
+
+  // Calculate avg monthly appreciation from available history
   const sortedHistory = Object.entries(history)
     .map(([key, val]) => ({ key, value: val.value }))
     .sort((a, b) => a.key.localeCompare(b.key));
 
-  // We have up to 24 months of history. Use the last N months as historical baseline
-  const historicalMonths = Math.min(months, sortedHistory.length);
-  const historical = sortedHistory.slice(-historicalMonths);
-
-  // Project forward by extrapolating trend from last 3 data points
-  const recentValues = sortedHistory.slice(-3).map((d) => d.value);
+  const recentValues = sortedHistory.slice(-6).map((d) => d.value);
   const avgMonthlyChange =
     recentValues.length > 1
       ? (recentValues[recentValues.length - 1] - recentValues[0]) / (recentValues.length - 1)
-      : 0;
+      : currentEstimate * 0.003; // fallback: ~3.6% annual
 
-  // Build future months beyond the history
-  const futureMonths = Math.max(0, months - sortedHistory.length);
-  const lastHistoryDate = sortedHistory.length > 0
-    ? new Date(sortedHistory[sortedHistory.length - 1].key + "-01")
-    : new Date();
+  // Current month as the starting point (not future, it's the known value)
+  const result: { label: string; value: number; isFuture: boolean }[] = [];
+  result.push({
+    label: now.toLocaleDateString("en-US", { month: "short", year: "2-digit" }),
+    value: currentEstimate,
+    isFuture: false,
+  });
 
-  const future: { label: string; value: number; isFuture: boolean }[] = [];
+  // Project forward N months from today
   let lastVal = currentEstimate;
-  for (let i = 1; i <= futureMonths; i++) {
-    const d = new Date(lastHistoryDate);
+  for (let i = 1; i <= months; i++) {
+    const d = new Date(now);
     d.setMonth(d.getMonth() + i);
-    const label = d.toLocaleDateString("en-US", { month: "short", year: "2-digit" });
-    lastVal = lastVal + avgMonthlyChange * (1 + (Math.random() * 0.1 - 0.05));
-    future.push({ label, value: lastVal, isFuture: true });
+    const variance = 1 + (Math.random() * 0.1 - 0.05);
+    lastVal = lastVal + avgMonthlyChange * variance;
+    result.push({
+      label: d.toLocaleDateString("en-US", { month: "short", year: "2-digit" }),
+      value: Math.round(lastVal),
+      isFuture: true,
+    });
   }
-
-  const result: { label: string; value: number; isFuture: boolean }[] = [
-    ...historical.map((h) => ({
-      label: new Date(h.key + "-01").toLocaleDateString("en-US", { month: "short", year: "2-digit" }),
-      value: h.value,
-      isFuture: false,
-    })),
-    ...future,
-  ];
 
   return result;
 }
@@ -525,17 +519,11 @@ export function PropertyEvaluation() {
     }
   };
 
-  /* ── Build Zillow/Redfin links from address ── */
+  /* ── Build Zillow/Realtor.com links from address ── */
   const buildZillowUrl = () => {
     const f = myHomeForm;
     const addr = `${f.streetNumber}-${f.streetName.replace(/\s+/g, "-")}-${f.city}${f.state ? "-" + f.state : ""}${f.zip ? "-" + f.zip : ""}`;
     return `https://www.zillow.com/homes/${encodeURIComponent(addr)}_rb/`;
-  };
-
-  const buildRedfinUrl = () => {
-    const f = myHomeForm;
-    const addr = `${f.streetNumber} ${f.streetName} ${f.city}${f.state ? " " + f.state : ""}${f.zip ? " " + f.zip : ""}`;
-    return `https://www.redfin.com/stingray/do/location-autocomplete?location=${encodeURIComponent(addr)}&start=0&count=10&v=2`;
   };
 
   /* ── Generate chart from manually entered Zestimate ── */
@@ -547,49 +535,33 @@ export function PropertyEvaluation() {
     }
     setMyHomeError(null);
 
-    // Build 24 months of synthetic history + 24 months projection
-    // Use a realistic ~3–5% annual appreciation rate with slight variance
     const annualRate = 0.04;
     const monthlyRate = annualRate / 12;
     const now = new Date();
 
-    // 12 months of back-history
-    const history: { label: string; value: number; isFuture: boolean }[] = [];
-    for (let i = 12; i >= 1; i--) {
-      const d = new Date(now);
-      d.setMonth(d.getMonth() - i);
-      const variance = 1 + (Math.random() * 0.01 - 0.005);
-      const historicalValue = value / Math.pow(1 + monthlyRate, i) * variance;
-      history.push({
-        label: d.toLocaleDateString("en-US", { month: "short", year: "2-digit" }),
-        value: Math.round(historicalValue),
-        isFuture: false,
-      });
-    }
-
-    // Current month
-    history.push({
+    // Start with current month as known value
+    const data: { label: string; value: number; isFuture: boolean }[] = [];
+    data.push({
       label: now.toLocaleDateString("en-US", { month: "short", year: "2-digit" }),
       value: Math.round(value),
       isFuture: false,
     });
 
-    // 24 months of projection
-    const projections: { label: string; value: number; isFuture: boolean }[] = [];
+    // Project forward 24 months from today
     let lastVal = value;
     for (let i = 1; i <= 24; i++) {
       const d = new Date(now);
       d.setMonth(d.getMonth() + i);
       const variance = 1 + (Math.random() * 0.008 - 0.004);
       lastVal = lastVal * (1 + monthlyRate) * variance;
-      projections.push({
+      data.push({
         label: d.toLocaleDateString("en-US", { month: "short", year: "2-digit" }),
         value: Math.round(lastVal),
         isFuture: true,
       });
     }
 
-    setMyHomeChartData([...history, ...projections]);
+    setMyHomeChartData(data);
     setMyHomeStep("result");
   };
 
@@ -646,7 +618,7 @@ export function PropertyEvaluation() {
       <Toolbar />
 
       {/* ── Hero / Header ── */}
-      <section className="relative pt-32 pb-48 px-4 text-center" style={{ zIndex: 10 }}>
+      <section className="relative pt-32 pb-8 px-4 text-center" style={{ zIndex: 10 }}>
         {/* Grain overlay */}
         <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-[0.08]" style={{ zIndex: 1 }}>
           <filter id="grain-eval">
@@ -910,7 +882,7 @@ export function PropertyEvaluation() {
                   Step 1 — Look up your home value
                 </p>
                 <p className="text-xs mb-4" style={{ color: "#7a9ab8" }}>
-                  Open Zillow or Redfin to find your current Zestimate, then come back here and enter it below.
+                  Open Zillow to find your Zestimate, then come back here and enter it below.
                 </p>
                 <div className="flex gap-3">
                   <a
@@ -922,16 +894,6 @@ export function PropertyEvaluation() {
                   >
                     <ArrowUpRight className="h-4 w-4" />
                     Open on Zillow
-                  </a>
-                  <a
-                    href={`https://www.redfin.com/search#location=${encodeURIComponent(myHomeForm.streetNumber + " " + myHomeForm.streetName + " " + myHomeForm.city + (myHomeForm.state ? " " + myHomeForm.state : "") + (myHomeForm.zip ? " " + myHomeForm.zip : ""))}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium transition-all hover:brightness-105"
-                    style={{ background: "#CC0000", color: "white", fontFamily: "'Lexend Deca', sans-serif", textDecoration: "none" }}
-                  >
-                    <ArrowUpRight className="h-4 w-4" />
-                    Open on Redfin
                   </a>
                 </div>
               </div>
@@ -1004,8 +966,8 @@ export function PropertyEvaluation() {
                 {/* Chart */}
                 {(() => {
                   const sliced = (() => {
-                    const total = myHomeChartData.length;
-                    return myHomeChartData.slice(Math.max(0, total - activeRange.months));
+                    // data[0] = current month, data[1..N] = projected forward
+                    return myHomeChartData.slice(0, activeRange.months + 1);
                   })();
                   const currentVal = parseFloat(myHomeZestimate.replace(/[^0-9.]/g, ""));
                   const projectedVals = myHomeChartData.filter(d => d.isFuture).map(d => d.value);
@@ -1066,7 +1028,7 @@ export function PropertyEvaluation() {
                   </button>
                 </div>
                 <p className="text-center text-xs mt-6 font-light" style={{ color: "#aac0d8" }}>
-                  Projections use a ~4% annual appreciation rate and are for informational purposes only. Based on your self-reported Zestimate from Zillow or Redfin.
+                  Projections use a ~4% annual appreciation rate and are for informational purposes only. Based on your self-reported Zestimate from Zillow.
                 </p>
               </motion.div>
             )}
