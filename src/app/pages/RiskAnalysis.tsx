@@ -5,7 +5,7 @@ import dwlloLogo from "../assets/dwllo-logo.png";
 import { useNavigate } from "react-router-dom";
 import {
   AlertTriangle, TrendingUp, Shield, User, Home as HomeIcon,
-  Droplet, Flame, Wind, Building, Facebook, Twitter, Instagram, Linkedin,
+  Droplet, Flame, Wind, Building,
   Menu, X,
 } from "lucide-react";
 import {
@@ -536,32 +536,8 @@ export function RiskAnalysis() {
         </div>
 
         {/* Footer */}
-        <footer className="px-8 pt-16 pb-8" style={{ background: "#0f1e2b", color: "#7a9ab8" }}>
-          <div className="mx-auto mb-12 grid max-w-7xl grid-cols-1 gap-12 md:grid-cols-4">
-            <div className="space-y-5">
-              <img src={dwlloLogo} alt="dwllo" className="h-7 select-none" style={{ filter: "brightness(0) invert(0.7)" }} />
-              <p className="text-xs font-light leading-relaxed" style={{ color: "#3a5878" }}>Your thoughtful companion for smarter property decisions.</p>
-              <div className="flex gap-4" style={{ color: "#3a5878" }}>
-                <Facebook className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
-                <Twitter className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
-                <Instagram className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
-                <Linkedin className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
-              </div>
-            </div>
-            {[
-              { title: "Company", links: ["Contact Us", "About Us", "Blog", "FAQs"] },
-              { title: "Help", links: ["Help Center", "How dwllo Works", "Security Practices", "Editorial Guidelines"] },
-              { title: "Legal", links: ["Privacy Policy", "TX Privacy Policy", "Terms of Service", "Data Preferences"] },
-            ].map(({ title, links }) => (
-              <div key={title}>
-                <h4 className="mb-5 text-xs font-medium uppercase tracking-widest" style={{ color: "#5a7a96" }}>{title}</h4>
-                <ul className="space-y-3 text-xs font-light" style={{ color: "#3a5878" }}>
-                  {links.map((l) => (<li key={l}><a href="#" className="transition-colors hover:text-slate-300">{l}</a></li>))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <div className="mx-auto max-w-7xl border-t pt-8 text-center text-xs" style={{ borderColor: "#1a3048", color: "#2a4060" }}>
+        <footer className="flex min-h-[310px] items-end justify-center px-8 pb-8 pt-16" style={{ background: "#0f1e2b", color: "#7a9ab8" }}>
+          <div className="mx-auto w-full max-w-7xl border-t pt-8 text-center text-xs" style={{ borderColor: "#1a3048", color: "#2a4060" }}>
             © 2026 dwllo. All rights reserved.
           </div>
         </footer>
