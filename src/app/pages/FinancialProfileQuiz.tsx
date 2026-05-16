@@ -112,7 +112,7 @@ const TOTAL = QUESTIONS.length;
 /* ─── component ─────────────────────────────────────────── */
 export function FinancialProfileQuiz() {
   const navigate = useNavigate();
-  const [step, setStep] = useState(0); // 0-indexed question index
+  const [step, setStep] = useState(-1); // -1 = intro card, 0-indexed question index after
   const [responses, setResponses] = useState<FPQResponses>({
     primary: "",
     budget: "",
@@ -130,9 +130,9 @@ export function FinancialProfileQuiz() {
   const [scores, setScores] = useState<Record<string, number> | null>(null);
   const [scoresLoading, setScoresLoading] = useState(false);
 
-  const current = QUESTIONS[step];
-  const selectedValue = responses[current.key];
-  const progress = ((step + 1) / TOTAL) * 100;
+  const current = step >= 0 ? QUESTIONS[step] : null;
+  const selectedValue = current ? responses[current.key] : "";
+  const progress = step >= 0 ? ((step + 1) / TOTAL) * 100 : 0;
 
   useEffect(() => {
     const link = document.createElement("link");
@@ -176,12 +176,13 @@ export function FinancialProfileQuiz() {
         }
       } else {
         if (step > 0) setStep((s) => s - 1);
+        else if (step === 0) setStep(-1);
         setAnimating(false);
       }
     }, 320);
   }
 
-  const canAdvance = selectedValue !== "";
+  const canAdvance = step === -1 || selectedValue !== "";
 
   return (
     <>
@@ -456,7 +457,67 @@ export function FinancialProfileQuiz() {
           cursor: not-allowed;
         }
 
-        /* progress bar */
+        /* intro card */
+        .fpq-intro-card {
+          background: rgba(255,255,255,0.82);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          border-radius: 20px;
+          padding: 2.8rem 2.4rem 2.2rem;
+          width: 100%;
+          max-width: 560px;
+          box-shadow: 0 8px 40px rgba(15,40,70,0.12);
+          text-align: center;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 1rem;
+        }
+        .fpq-intro-icon {
+          width: 52px;
+          height: 52px;
+          background: linear-gradient(135deg, #c9dff0, #7eaed4);
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 0.25rem;
+        }
+        .fpq-intro-title {
+          font-family: 'Cormorant Garamond', serif;
+          font-size: 1.85rem;
+          font-weight: 400;
+          color: #1a2e3f;
+          line-height: 1.2;
+          margin: 0;
+        }
+        .fpq-intro-body {
+          font-size: 0.92rem;
+          color: #5a7a96;
+          font-weight: 300;
+          line-height: 1.65;
+          margin: 0;
+          max-width: 400px;
+        }
+        .fpq-intro-pills {
+          display: flex;
+          gap: 0.6rem;
+          flex-wrap: wrap;
+          justify-content: center;
+          margin-top: 0.25rem;
+        }
+        .fpq-intro-pill {
+          background: rgba(126,174,212,0.15);
+          border: 1px solid rgba(126,174,212,0.35);
+          border-radius: 999px;
+          padding: 0.3rem 0.85rem;
+          font-size: 0.75rem;
+          color: #2a5a80;
+          font-weight: 500;
+          letter-spacing: 0.04em;
+        }
+
+
         .fpq-progress-wrap {
           position: fixed;
           bottom: 0; left: 0; right: 0;
@@ -556,46 +617,74 @@ export function FinancialProfileQuiz() {
 
         {/* main */}
         <main className="fpq-main">
-          <p className="fpq-step-label">{step + 1} of {TOTAL}</p>
-
-          <div
-            className={`fpq-card${animating ? (animDir === "forward" ? " fade-out-forward" : " fade-out-back") : ""}`}
-          >
-            <h2 className="fpq-question">{current.question}</h2>
-
-            <div className="fpq-options">
-              {current.options.map((opt) => (
-                <div
-                  key={opt.value}
-                  className={`fpq-option${selectedValue === opt.value ? " selected" : ""}`}
-                  onClick={() => pick(opt.value)}
+          {step === -1 ? (
+            /* ── Intro Card ── */
+            <div className="fpq-intro-card">
+              <div className="fpq-intro-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a5a90" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                  <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+              </div>
+              <h2 className="fpq-intro-title">Find your perfect home match</h2>
+              <p className="fpq-intro-body">
+                Take a short quiz to get personalized property recommendations tailored to your financial profile, lifestyle, and goals.
+              </p>
+              <div className="fpq-intro-pills">
+                <span className="fpq-intro-pill">9 quick questions</span>
+                <span className="fpq-intro-pill">~2 minutes</span>
+                <span className="fpq-intro-pill">Personalized results</span>
+              </div>
+              <div className="fpq-nav" style={{ marginTop: "0.5rem", justifyContent: "center" }}>
+                <button
+                  className="fpq-btn-next"
+                  onClick={() => go("forward")}
                 >
-                  <span className="fpq-option-dot" />
-                  {opt.label}
-                </div>
-              ))}
-            </div>
-
-            <div className="fpq-nav">
-              {step > 0 ? (
-                <button className="fpq-btn-back" onClick={() => go("back")}>
-                  <ArrowLeft size={14} /> Back
+                  Get started <ArrowRight size={15} />
                 </button>
-              ) : (
-                <div />
-              )}
-              <button
-                className="fpq-btn-next"
-                disabled={!canAdvance}
-                onClick={() => go("forward")}
-              >
-                {step === TOTAL - 1 ? "Find my home" : "Continue"} <ArrowRight size={15} />
-              </button>
+              </div>
             </div>
-          </div>
+          ) : (
+            <>
+              <p className="fpq-step-label">{step + 1} of {TOTAL}</p>
+
+              <div
+                className={`fpq-card${animating ? (animDir === "forward" ? " fade-out-forward" : " fade-out-back") : ""}`}
+              >
+                <h2 className="fpq-question">{current!.question}</h2>
+
+                <div className="fpq-options">
+                  {current!.options.map((opt) => (
+                    <div
+                      key={opt.value}
+                      className={`fpq-option${selectedValue === opt.value ? " selected" : ""}`}
+                      onClick={() => pick(opt.value)}
+                    >
+                      <span className="fpq-option-dot" />
+                      {opt.label}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="fpq-nav">
+                  <button className="fpq-btn-back" onClick={() => go("back")}>
+                    <ArrowLeft size={14} /> Back
+                  </button>
+                  <button
+                    className="fpq-btn-next"
+                    disabled={!canAdvance}
+                    onClick={() => go("forward")}
+                  >
+                    {step === TOTAL - 1 ? "Find my home" : "Continue"} <ArrowRight size={15} />
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
         </main>
 
         {/* progress bar */}
+        {step >= 0 && (
         <div className="fpq-progress-wrap">
           <div className="fpq-progress-inner">
             <span className="fpq-progress-label">{step + 1} of {TOTAL} questions</span>
@@ -605,6 +694,7 @@ export function FinancialProfileQuiz() {
             <span className="fpq-progress-pct">{Math.round(progress)}% complete</span>
           </div>
         </div>
+        )}
 
       </div>
 

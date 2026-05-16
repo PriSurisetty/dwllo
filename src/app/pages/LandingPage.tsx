@@ -4,7 +4,6 @@ import { useRef, useState, useEffect } from "react";
 import backgroundImg from "../../assets/background.png";
 import houseImg from "../../assets/house.png";
 import dwlloLogo from "../../assets/dwllo-logo.png";
-import birdsVideo from "../../assets/birds.webm";
 import {
   Calculator,
   Search,
@@ -16,10 +15,6 @@ import {
   MapPin,
   CheckCircle2,
   Activity,
-  Facebook,
-  Twitter,
-  Instagram,
-  Linkedin,
 } from "lucide-react";
 
 /* ─── Fonts ─── */
@@ -470,31 +465,6 @@ function HamburgerNav({ dwlloLogo }: { dwlloLogo: string }) {
 }
 
 
-/* ─── VideoBirds: webm bird animation — multiply blend removes green BG ─── */
-function Videobirds() {
-  return (
-    <video
-      autoPlay
-      loop
-      muted
-      playsInline
-      style={{
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "100%",
-        objectFit: "cover",
-        pointerEvents: "none",
-        zIndex: 6,
-        mixBlendMode: "multiply",
-      }}
-    >
-      <source src={birdsVideo} type="video/webm" />
-    </video>
-  );
-}
-
 /* ─────────────────────────────────────────────────────────────
    MAIN LANDING PAGE
 ───────────────────────────────────────────────────────────── */
@@ -505,7 +475,58 @@ export function LandingPage() {
 
   return (
     <div className="overflow-x-hidden" style={{ fontFamily: "'Lexend Deca', sans-serif", background: "#eef5fb" }}>
-      <style>{fontStyle}</style>
+      <style>{`${fontStyle}
+        .dw-landing-hero-inner {
+          padding-top: clamp(7rem, 13vh, 9rem);
+          padding-bottom: clamp(5rem, 9vh, 7rem);
+        }
+
+        .dw-landing-hero-copy {
+          max-width: 34rem;
+          transform: translateY(2vh);
+        }
+
+        .dw-landing-logo-title {
+          width: clamp(700px, 80vw, 900px);
+          position: relative;
+          left: -150px;
+          top: -100px;
+          margin-bottom: -190px;
+          filter: drop-shadow(0 4px 32px rgba(26,46,63,0.22));
+        }
+
+        .dw-landing-house {
+          right: 6%;
+          bottom: 4%;
+          width: clamp(500px, 55vw, 900px);
+        }
+
+        @media (max-width: 768px) {
+          .dw-landing-hero-inner {
+            padding: 11vh 1rem 8vh;
+          }
+
+          .dw-landing-hero-copy {
+            max-width: 20rem;
+            transform: translateY(0);
+            text-align: left;
+            padding: 1.5rem 0 0;
+          }
+
+          .dw-landing-logo-title {
+            width: min(72vw, 280px);
+            left: 0;
+            top: 0;
+            margin-bottom: 1.5rem;
+          }
+
+          .dw-landing-house {
+            right: 22%;
+            bottom: 12%;
+            width: min(44vw, 210px);
+          }
+        }
+      `}</style>
 
       {/* ── NAV ── */}
       <HamburgerNav dwlloLogo={dwlloLogo} />
@@ -533,9 +554,6 @@ export function LandingPage() {
           transition={{ duration: 35, repeat: Infinity, ease: "linear" }}
         />
 
-        {/* ── Bird animation overlay ── */}
-        <Videobirds />
-
         {/* ── Soft light shimmer overlay ── */}
         <motion.div
           className="absolute inset-0 pointer-events-none"
@@ -551,11 +569,8 @@ export function LandingPage() {
         <motion.img
           src={houseImg}
           alt=""
-          className="absolute pointer-events-none select-none"
+          className="dw-landing-house absolute pointer-events-none select-none"
           style={{
-            right: "6%",
-            bottom: "4%",
-            width: "clamp(500px, 55vw, 900px)",
             zIndex: 4,
             mixBlendMode: "normal",
           }}
@@ -647,7 +662,7 @@ export function LandingPage() {
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: "linear-gradient(to right, rgba(26,46,63,0.38) 0%, rgba(26,46,63,0.18) 40%, transparent 65%)",
+            background: "linear-gradient(to right, rgba(26,46,63,0.48) 0%, rgba(26,46,63,0.26) 42%, rgba(26,46,63,0.06) 70%, transparent 100%)",
             zIndex: 5,
           }}
         />
@@ -670,10 +685,10 @@ export function LandingPage() {
           <rect width="100%" height="100%" filter="url(#grain)" />
         </svg>
 
-        <div className="relative z-10 mx-auto max-w-7xl w-full px-2" style={{ paddingTop: "12vh", paddingBottom: "8vh" }}>
+        <div className="dw-landing-hero-inner relative z-10 mx-auto max-w-7xl w-full px-4">
           {/* Left-aligned hero content */}
           <motion.div
-            className="max-w-xl"
+            className="dw-landing-hero-copy"
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.1, ease: "easeOut" }}
@@ -682,15 +697,7 @@ export function LandingPage() {
             <motion.img
               src={dwlloLogo}
               alt="dwllo"
-              className="mb-0 select-none pointer-events-none"
-              style={{
-                width: "clamp(700px, 80vw, 900px)",
-                filter: "drop-shadow(0 4px 32px rgba(26,46,63,0.22))",
-                position: "relative",   // add this
-                left: "-150px",           // move right/left — use negative like "-20px" to go left
-                top: "-100px",
-                marginBottom: "-190px", 
-              }}
+              className="dw-landing-logo-title select-none pointer-events-none"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.1 }}
@@ -1100,38 +1107,8 @@ export function LandingPage() {
       </section>
 
       {/* ── FOOTER ── */}
-      <footer className="px-8 pt-16 pb-8" style={{ background: "#0f1e2b", color: "#7a9ab8" }}>
-        <div className="mx-auto mb-12 grid max-w-7xl grid-cols-1 gap-12 md:grid-cols-4">
-          <div className="space-y-5">
-            <img src={dwlloLogo} alt="dwllo" className="h-7 select-none" style={{ filter: "brightness(0) invert(0.7)" }} />
-            <p className="text-xs font-light leading-relaxed" style={{ color: "#3a5878" }}>
-              Your thoughtful companion for smarter property decisions.
-            </p>
-            <div className="flex gap-4" style={{ color: "#3a5878" }}>
-              <Facebook className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
-              <Twitter className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
-              <Instagram className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
-              <Linkedin className="h-4 w-4 cursor-pointer transition-colors hover:text-slate-300" />
-            </div>
-          </div>
-
-          {[
-            { title: "Company", links: ["Contact Us", "About Us", "Blog", "FAQs"] },
-            { title: "Help", links: ["Help Center", "How dwllo Works", "Security Practices", "Editorial Guidelines"] },
-            { title: "Legal", links: ["Privacy Policy", "TX Privacy Policy", "Terms of Service", "Data Preferences"] },
-          ].map(({ title, links }) => (
-            <div key={title}>
-              <h4 className="mb-5 text-xs font-medium uppercase tracking-widest" style={{ color: "#5a7a96" }}>{title}</h4>
-              <ul className="space-y-3 text-xs font-light" style={{ color: "#3a5878" }}>
-                {links.map((l) => (
-                  <li key={l}><a href="#" className="transition-colors hover:text-slate-300">{l}</a></li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        <div className="mx-auto max-w-7xl border-t pt-8 text-center text-xs" style={{ borderColor: "#1a3048", color: "#2a4060" }}>
+      <footer className="flex min-h-[310px] items-end justify-center px-8 pb-8 pt-16" style={{ background: "#0f1e2b", color: "#7a9ab8" }}>
+        <div className="mx-auto w-full max-w-7xl border-t pt-8 text-center text-xs" style={{ borderColor: "#1a3048", color: "#2a4060" }}>
           © 2026 dwllo. All rights reserved.
         </div>
       </footer>
